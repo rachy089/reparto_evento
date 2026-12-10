@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#4a0d1a">
+<title>Comida de Navidad · Popina</title>
+<style>
+  :root{
+    --bg:#3a0a15; --bg2:#4a0d1a; --card:#fff8ec; --ink:#2b1a14; --muted:#7a6a60;
+    --gold:#d9b45a; --gold2:#f3d98b; --green:#1f6b45; --blue:#1d5fa8; --purple:#7a3fa0; --red:#b3261e;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);
+       background-image:radial-gradient(circle at 20% 0%,#5c1424 0,transparent 55%),radial-gradient(circle at 90% 30%,#4d1020 0,transparent 50%);
+       min-height:100vh;padding-bottom:env(safe-area-inset-bottom)}
+  .wrap{max-width:640px;margin:0 auto;padding:0 12px 40px}
+  header{text-align:center;color:var(--gold2);padding:18px 8px 8px}
+  header h1{font-family:Georgia,"Times New Roman",serif;font-size:26px;letter-spacing:2px;margin:0;color:var(--gold)}
+  header .sub{font-family:Georgia,serif;font-size:15px;letter-spacing:3px;margin-top:2px}
+  header .info{font-size:13px;color:#e8d6b0;margin-top:6px;opacity:.9}
+  .stats{position:sticky;top:0;z-index:5;background:var(--bg2);border-bottom:1px solid #6b2333;margin:0 -12px;padding:10px 12px;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+  .stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+  .stat{background:rgba(255,255,255,.06);border:1px solid rgba(217,180,90,.35);border-radius:12px;padding:6px 4px}
+  .stat b{display:block;font-size:20px;color:#fff}
+  .stat span{font-size:11px;color:#e8d6b0;text-transform:uppercase;letter-spacing:.5px}
+  .bar{height:8px;background:rgba(255,255,255,.12);border-radius:8px;margin-top:8px;overflow:hidden}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));width:0;transition:width .3s}
+  .tabs{display:flex;gap:6px;margin-top:10px}
+  .tabs button{flex:1;border:0;border-radius:10px;padding:9px 4px;font-weight:600;font-size:14px;background:rgba(255,255,255,.08);color:#f1e3c4}
+  .tabs button.on{background:var(--gold);color:#3a0a15}
+  .tools{display:flex;gap:6px;margin:12px 0 8px}
+  .tools input{flex:1;min-width:0;border:0;border-radius:10px;padding:10px 12px;font-size:16px;background:var(--card)}
+  .chips{display:flex;gap:6px;margin-bottom:10px;overflow-x:auto}
+  .chips button{border:1px solid rgba(217,180,90,.5);background:transparent;color:#f1e3c4;border-radius:999px;padding:6px 12px;font-size:13px;white-space:nowrap}
+  .chips button.on{background:var(--gold2);color:#3a0a15;border-color:var(--gold2)}
+  .list{display:flex;flex-direction:column;gap:7px}
+  .row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;border-radius:12px;padding:12px;background:var(--card);font-size:16px;color:var(--ink);border-left:6px solid #c9b8a0;cursor:pointer}
+  .row .num{width:24px;color:var(--muted);font-size:13px;text-align:right;flex:none}
+  .row .nm{flex:1;font-weight:600}
+  .row .badge{font-size:12.5px;padding:4px 8px;border-radius:8px;background:#efe3cf;color:#6a5544;white-space:nowrap;max-width:55%;overflow:hidden;text-overflow:ellipsis}
+  .row.paid{border-left-color:var(--green);background:#eef7ef}
+  .row.paid .badge{background:#d4ecd9;color:#174d33}
+  .row.paid.m-bizum{border-left-color:var(--blue);background:#edf3fb}
+  .row.paid.m-bizum .badge{background:#d6e4f6;color:#163f70}
+  .row.paid.m-card{border-left-color:var(--purple);background:#f4eef8}
+  .row.paid.m-card .badge{background:#e6d8ef;color:#4e2468}
+  .row.absent{opacity:.55;border-left-color:#999}
+  .row.absent .nm{text-decoration:line-through}
+  .add{display:flex;gap:6px;margin-top:12px}
+  .add input{flex:1;min-width:0;border:0;border-radius:10px;padding:10px 12px;font-size:16px;background:var(--card)}
+  .btn{border:0;border-radius:10px;padding:10px 14px;font-weight:700;font-size:15px;background:var(--gold);color:#3a0a15;cursor:pointer}
+  .btn.ghost{background:transparent;border:1px solid var(--gold);color:var(--gold2)}
+  .btn.danger{background:var(--red);color:#fff}
+  .card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:10px}
+  .card h3{margin:0 0 8px;font-size:16px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .card h3 .amt{font-size:18px}
+  .card .names{font-size:14px;color:#4b3b32;line-height:1.5}
+  .card .hint{font-size:12.5px;color:var(--muted);margin-top:6px}
+  .card.big{border:2px solid var(--gold)}
+  .line{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed #dccbb2;font-size:15px}
+  .line:last-child{border-bottom:0}
+  .line b{white-space:nowrap}
+  .sub-card{background:#f3ead9;border-radius:10px;padding:10px;margin-top:8px}
+  .sub-card .top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700}
+  .sub-card .st{font-size:13px;margin-top:4px}
+  .ok{color:var(--green);font-weight:700}
+  .warn{color:var(--red);font-weight:700}
+  .small-btn{border:0;border-radius:8px;padding:6px 10px;font-size:13px;font-weight:700;background:var(--green);color:#fff;cursor:pointer}
+  .small-btn.undo{background:#8a7a6a}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+  .actions .btn{flex:1}
+  label.f{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+  .f-input,select{width:100%;border:1px solid #d7c6ab;border-radius:10px;padding:10px 12px;font-size:16px;background:#fff}
+  /* sheet */
+  .veil{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;z-index:20}
+  .veil.on{display:block}
+  .sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;background:var(--card);border-radius:18px 18px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));
+         max-width:640px;margin:0 auto;transform:translateY(110%);transition:transform .22s ease;max-height:92vh;overflow:auto}
+  .sheet.on{transform:none}
+  .sheet h2{margin:0 0 2px;font-size:22px}
+  .sheet .meta{font-size:13px;color:var(--muted);margin-bottom:12px}
+  .methods{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .methods button{border:2px solid #e0cfb3;background:#fff;border-radius:14px;padding:14px 4px;font-size:15px;font-weight:700;color:var(--ink);cursor:pointer}
+  .methods button .ic{display:block;font-size:26px;margin-bottom:4px}
+  .methods button.on[data-m=cash]{border-color:var(--green);background:#e3f3e7}
+  .methods button.on[data-m=bizum]{border-color:var(--blue);background:#e1ecfa}
+  .methods button.on[data-m=card]{border-color:var(--purple);background:#efe3f6}
+  .confirm{width:100%;margin-top:14px;padding:15px;font-size:17px}
+  .link{background:none;border:0;color:var(--red);text-decoration:underline;font-size:14px;padding:8px 0;cursor:pointer}
+  .row-links{display:flex;justify-content:space-between;gap:10px;margin-top:8px}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);background:#222;color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;z-index:30;transition:transform .2s;pointer-events:none}
+  .toast.on{transform:translateX(-50%) translateY(0)}
+  .hidden{display:none!important}
+  .empty{color:#e8d6b0;text-align:center;padding:20px;font-size:14px}
+
+  /* ---- Alegría navideña ---- */
+  body{background:linear-gradient(180deg,#5a0f1f 0%,#3a0a15 45%,#123d2a 100%) fixed}
+  .garland{font-size:22px;letter-spacing:6px;text-align:center;padding-top:10px;animation:twinkle 2.4s ease-in-out infinite}
+  @keyframes twinkle{50%{filter:brightness(1.5) drop-shadow(0 0 6px #ffd96a)}}
+  .hero{display:block;width:100%;max-width:420px;margin:8px auto 0;border-radius:18px;border:3px solid var(--gold);
+        box-shadow:0 0 0 4px rgba(217,180,90,.25),0 12px 30px rgba(0,0,0,.45);cursor:zoom-in;animation:pop .6s ease}
+  @keyframes pop{from{transform:scale(.94);opacity:0}}
+  header .info{display:inline-block;margin-top:10px;background:rgba(0,0,0,.25);border:1px solid rgba(217,180,90,.4);border-radius:999px;padding:6px 14px}
+  .bar{height:12px;background:rgba(255,255,255,.15)}
+  .bar i{background:repeating-linear-gradient(45deg,#e63946 0 10px,#fff 10px 20px);animation:candy 1s linear infinite;background-size:28px 28px}
+  @keyframes candy{to{background-position:28px 0}}
+  .stat{background:rgba(255,255,255,.08)}
+  .stat:nth-child(1) b{color:#9ff0b8}.stat:nth-child(2) b{color:var(--gold2)}.stat:nth-child(3) b{color:#ffb3b3}
+  .av{width:36px;height:36px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:800;color:#fff;font-size:14px;
+      box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)}
+  .row{box-shadow:0 3px 10px rgba(0,0,0,.18);transition:transform .12s}
+  .row:active{transform:scale(.98)}
+  .row.paid .av::after{content:"✓";position:absolute}
+  .row.paid .av{font-size:0;background:var(--green)!important}
+  .row.paid .av::after{position:static;font-size:18px}
+  .row.paid.m-bizum .av{background:var(--blue)!important}
+  .row.paid.m-card .av{background:var(--purple)!important}
+  .del{flex:none;border:0;background:transparent;font-size:17px;padding:4px 2px 4px 6px;cursor:pointer;opacity:.55}
+  .del:hover{opacity:1}
+  .btn-del{width:100%;margin-top:10px;background:#fbe3e1;color:var(--red);border:1px solid #f1b8b3}
+  .party{background:linear-gradient(135deg,#1f6b45,#2f8f5e);color:#fff;text-align:center;font-size:18px;font-weight:800;border-radius:14px;padding:14px;margin:12px 0;animation:pop .5s}
+  .snow{position:fixed;top:-20px;color:#fff;pointer-events:none;z-index:1;opacity:.8;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+  .wrap{position:relative;z-index:2}
+  .conf{position:fixed;width:9px;height:14px;z-index:40;pointer-events:none;border-radius:2px;animation:conf 1.4s ease-out forwards}
+  @keyframes conf{to{transform:translate(var(--x),var(--y)) rotate(720deg);opacity:0}}
+  .zoom{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:50;display:none;place-items:center;padding:16px}
+  .zoom.on{display:grid}.zoom img{max-width:100%;max-height:100%;border-radius:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="garland">🎄✨🎁✨🔔✨🎅✨🎄</div>
+    <img class="hero" id="hero" src="cartel.jpg" alt="Cartel Popina, picoteo navideño 35 €">
+    <div class="info">📅 Viernes 11 dic · 🕒 15:00 h · 📍 Plaza de los Alféreces, 10</div>
+  </header>
+
+  <div class="stats">
+    <div class="stat-row">
+      <div class="stat"><b id="sPaid">0/0</b><span>Pagados</span></div>
+      <div class="stat"><b id="sIn">0 €</b><span>Recaudado</span></div>
+      <div class="stat"><b id="sLeft">0 €</b><span>Faltan</span></div>
+    </div>
+    <div class="bar"><i id="sBar"></i></div>
+    <div class="tabs">
+      <button data-tab="list" class="on">Lista</button>
+      <button data-tab="sum">Resumen</button>
+      <button data-tab="cfg">Ajustes</button>
+    </div>
+  </div>
+
+  <!-- LISTA -->
+  <section id="tab-list">
+    <div class="tools"><input id="q" type="search" placeholder="Buscar persona…" autocomplete="off"></div>
+    <div class="chips" id="chips">
+      <button data-f="all" class="on">Todos</button>
+      <button data-f="pending">Pendientes</button>
+      <button data-f="paid">Pagados</button>
+      <button data-f="absent">No vienen</button>
+    </div>
+    <div id="party"></div>
+    <div class="list" id="list"></div>
+    <div class="add">
+      <input id="newName" placeholder="Añadir persona" autocomplete="off">
+      <button class="btn" id="addBtn">Añadir</button>
+    </div>
+  </section>
+
+  <!-- RESUMEN -->
+  <section id="tab-sum" class="hidden" style="margin-top:12px"></section>
+
+  <!-- AJUSTES -->
+  <section id="tab-cfg" class="hidden" style="margin-top:12px">
+    <div class="card">
+      <label class="f" style="margin-top:0">Precio por persona (€)</label>
+      <input class="f-input" id="price" type="number" min="0" step="0.5" inputmode="decimal">
+      <label class="f">Quién recoge el dinero en la entrada</label>
+      <select id="collector"></select>
+      <div class="hint">Si alguien hace Bizum a esta persona, no hay efectivo que entregar: lo pone ella de su bolsillo.</div>
+    </div>
+    <div class="card">
+      <h3>Copias y reinicio</h3>
+      <div class="actions">
+        <button class="btn" id="copySum">Copiar resumen</button>
+        <button class="btn" id="waSum">Enviar por WhatsApp</button>
+      </div>
+      <div class="actions">
+        <button class="btn ghost" style="color:var(--ink)" id="exportBtn">Exportar datos</button>
+        <button class="btn ghost" style="color:var(--ink)" id="importBtn">Importar datos</button>
+      </div>
+      <div class="actions"><button class="btn danger" id="resetBtn">Reiniciar todo</button></div>
+      <div class="hint">Los datos se guardan solo en este móvil o navegador. Si cambias de dispositivo, usa "Exportar" y luego "Importar".</div>
+    </div>
+  </section>
+</div>
+
+<!-- SHEET -->
+<div class="veil" id="veil"></div>
+<div class="sheet" id="sheet">
+  <h2 id="shName"></h2>
+  <div class="meta" id="shMeta"></div>
+  <div class="methods" id="methods">
+    <button data-m="cash"><span class="ic">💶</span>Efectivo</button>
+    <button data-m="bizum"><span class="ic">📱</span>Bizum</button>
+    <button data-m="card"><span class="ic">💳</span>Tarjeta</button>
+  </div>
+  <div id="bizumBox" class="hidden">
+    <label class="f">¿A quién le ha hecho el Bizum?</label>
+    <select id="bizumTo"></select>
+    <div class="hint" style="font-size:12.5px;color:var(--muted);margin-top:4px">Esa persona tendrá que entregar el efectivo en su nombre.</div>
+  </div>
+  <div id="cardHint" class="hidden hint" style="font-size:12.5px;color:var(--muted);margin-top:8px">Paga directamente con tarjeta en el restaurante.</div>
+  <label class="f">Nota (opcional)</label>
+  <input class="f-input" id="shNote" placeholder="Ej.: paga también lo de su pareja" autocomplete="off">
+  <button class="btn confirm" id="shOk">Marcar como pagado</button>
+  <div class="row-links">
+    <button class="link" id="shUndo">Deshacer pago</button>
+    <button class="link" id="shAbsent">Marcar "No viene" (se queda tachado)</button>
+  </div>
+  <button class="btn btn-del" id="shDel">🗑 Eliminar de la lista (se ha caído)</button>
+</div>
+<div class="zoom" id="zoom"><img src="cartel.jpg" alt="Cartel"></div>
+<input type="file" id="fileIn" accept="application/json" class="hidden">
+<div class="toast" id="toast"></div>
+
+<script>
+const KEY = "popina-navidad-2026";
+const NAMES = ["Raúl","Marisa","Grajera","María Méndez","Ana Maldonado","Ángel","Zoraida","Nati","Joaquina","María Gómez","Montaña","Paqui","Manchón","Juan","Álvaro","Isabel Nevado","Lola","Pruden","Mari Carmen","Javi Ramos","Carla","Rosa","Fátima","Raquel","Inés","Lupe"];
+
+const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm = s => String(s).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+const fmt = n => (Math.round(n*100)/100).toLocaleString("es-ES",{minimumFractionDigits:(n%1)?2:0,maximumFractionDigits:2}) + " €";
+const hhmm = t => t ? new Date(t).toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"}) : "";
+
+function fresh(){
+  return {price:35, collector:"Raúl", nextId:NAMES.length+1,
+          people:NAMES.map((n,i)=>({id:i+1,name:n,status:"pending"})), handed:{}};
+}
+function load(){
+  try{ const r = localStorage.getItem(KEY); if(r){ const d = JSON.parse(r); if(d && Array.isArray(d.people)) return d; } }catch(e){}
+  return fresh();
+}
+let S = load();
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+
+let filter = "all", tab = "list", cur = null, selM = null;
+
+function calc(){
+  const att = S.people.filter(p=>p.status!=="absent");
+  const paid = att.filter(p=>p.status==="paid");
+  const pend = att.filter(p=>p.status==="pending");
+  const cash = paid.filter(p=>p.method==="cash");
+  const card = paid.filter(p=>p.method==="card");
+  const bizum = paid.filter(p=>p.method==="bizum");
+  const groups = {};
+  bizum.forEach(p=>{ (groups[p.to] = groups[p.to] || []).push(p); });
+  const P = +S.price || 0;
+  let handedTotal = 0, toHand = 0, bizumCollector = 0;
+  Object.entries(groups).forEach(([to,list])=>{
+    const amt = list.length*P;
+    if(to===S.collector){ bizumCollector += amt; }
+    else { const h = Math.min(S.handed[to]||0, amt); handedTotal += h; toHand += amt - h; }
+  });
+  return {att,paid,pend,cash,card,bizum,groups,P,
+          total:att.length*P, collected:paid.length*P, left:pend.length*P,
+          cashTotal:cash.length*P, cardTotal:card.length*P, bizumTotal:bizum.length*P,
+          handedTotal,toHand,bizumCollector,
+          box: cash.length*P + handedTotal};
+}
+
+function badge(p){
+  if(p.status==="absent") return "No viene";
+  if(p.status!=="paid") return "Pendiente";
+  const t = hhmm(p.at);
+  if(p.method==="cash") return "💶 Efectivo" + (t?" · "+t:"");
+  if(p.method==="card") return "💳 Tarjeta" + (t?" · "+t:"");
+  return "📱 Bizum → " + esc(p.to);
+}
+
+function renderStats(c){
+  $("#sPaid").textContent = c.paid.length + "/" + c.att.length;
+  $("#sIn").textContent = fmt(c.collected);
+  $("#sLeft").textContent = fmt(c.left);
+  $("#sBar").style.width = c.att.length ? (c.paid.length/c.att.length*100)+"%" : "0";
+}
+
+function renderList(){
+  const q = norm($("#q").value.trim());
+  const items = S.people.map((p,i)=>({p,i})).filter(({p})=>
+    (!q || norm(p.name).includes(q)) &&
+    (filter==="all" || p.status===filter));
+  $("#list").innerHTML = items.length ? items.map(({p,i})=>
+    `<div class="row ${p.status} ${p.status==="paid"?"m-"+p.method:""}" data-id="${p.id}" role="button">
+       <span class="av" style="background:${color(p.name)}">${initials(p.name)}</span>
+       <span class="nm">${esc(p.name)}${p.note?' <small style="font-weight:400;color:#7a6a60">📝</small>':''}</span>
+       <span class="badge">${badge(p)}</span>
+       <button class="del" data-del="${p.id}" title="Eliminar" aria-label="Eliminar a ${esc(p.name)}">🗑</button></div>`).join("")
+    : `<div class="empty">No hay nadie en esta vista.</div>`;
+  const c = calc();
+  $("#party").innerHTML = (c.att.length && !c.pend.length) ? `<div class="party">🥂 ¡Todos han pagado! ¡Feliz Navidad! 🎉</div>` : "";
+}
+const PALETTE = ["#c0392b","#1f7a4d","#b8860b","#8e44ad","#d35400","#16a085","#2c6fbb","#a8326b"];
+function color(n){ let h=0; for(const ch of n) h=(h*31+ch.charCodeAt(0))>>>0; return PALETTE[h%PALETTE.length]; }
+function initials(n){ return esc(n.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase()); }
+function deletePerson(id){
+  const p = S.people.find(x=>x.id===id); if(!p) return false;
+  if(!confirm("¿Eliminar a " + p.name + " de la lista?" + (p.status==="paid" ? "\n\nOjo: ya figura como pagado." : ""))) return false;
+  S.people = S.people.filter(x=>x.id!==id);
+  save(); render(); toast("🗑 " + p.name + " eliminado/a");
+  return true;
+}
+function confetti(){
+  const cols=["#e63946","#ffd166","#06d6a0","#fff","#d9b45a","#118ab2"];
+  for(let i=0;i<40;i++){
+    const d=document.createElement("i"); d.className="conf";
+    d.style.left=(window.innerWidth/2)+"px"; d.style.top=(window.innerHeight*0.55)+"px";
+    d.style.background=cols[i%cols.length];
+    d.style.setProperty("--x",(Math.random()*500-250)+"px"); d.style.setProperty("--y",(Math.random()*-500-50)+"px");
+    document.body.appendChild(d); setTimeout(()=>d.remove(),1500);
+  }
+}
+function snow(){
+  const f=document.createElement("span"); f.className="snow"; f.textContent=Math.random()<.5?"❄":"•";
+  f.style.left=Math.random()*100+"vw"; f.style.fontSize=(8+Math.random()*12)+"px";
+  f.style.animationDuration=(7+Math.random()*8)+"s";
+  document.body.appendChild(f); setTimeout(()=>f.remove(),16000);
+}
+setInterval(snow, 450);
+
+function namesOf(list){ return list.length ? list.map(p=>esc(p.name)+(p.note?` <i style="color:#7a6a60">(${esc(p.note)})</i>`:"")).join(", ") : "<i>Nadie</i>"; }
+
+function renderSum(c){
+  let bizHtml = "";
+  const entries = Object.entries(c.groups).sort((a,b)=>a[0].localeCompare(b[0]));
+  entries.forEach(([to,list])=>{
+    const amt = list.length*c.P;
+    if(to===S.collector){
+      bizHtml += `<div class="sub-card"><div class="top"><span>${esc(to)} (recoge)</span><span>${fmt(amt)}</span></div>
+        <div class="names">De: ${namesOf(list)}</div>
+        <div class="st">Lo recibe quien recoge: lo pone en efectivo de su bolsillo.</div></div>`;
+    } else {
+      const h = Math.min(S.handed[to]||0, amt), pendH = amt - h;
+      bizHtml += `<div class="sub-card"><div class="top"><span>${esc(to)}</span><span>${fmt(amt)}</span></div>
+        <div class="names">De: ${namesOf(list)}</div>
+        <div class="st">${pendH>0
+          ? `<span class="warn">Debe entregar ${fmt(pendH)} en efectivo</span>${h?` · ya entregó ${fmt(h)}`:""}
+             <div class="actions"><button class="small-btn" data-hand="${esc(to)}">✔ Ha entregado ${fmt(pendH)}</button></div>`
+          : `<span class="ok">✔ Efectivo entregado (${fmt(h)})</span>
+             <div class="actions"><button class="small-btn undo" data-unhand="${esc(to)}">Deshacer entrega</button></div>`}
+        </div></div>`;
+    }
+  });
+
+  const restCash = c.total - c.cardTotal;
+  $("#tab-sum").innerHTML = `
+    <div class="card big">
+      <h3>Situación general</h3>
+      <div class="line"><span>Asistentes</span><b>${c.att.length} × ${fmt(c.P)}</b></div>
+      <div class="line"><span>Total de la comida</span><b>${fmt(c.total)}</b></div>
+      <div class="line"><span>Pagado</span><b class="ok">${fmt(c.collected)} (${c.paid.length})</b></div>
+      <div class="line"><span>Falta por cobrar</span><b class="${c.left?"warn":"ok"}">${fmt(c.left)} (${c.pend.length})</b></div>
+    </div>
+
+    <div class="card">
+      <h3><span>💶 Efectivo directo</span><span class="amt">${fmt(c.cashTotal)}</span></h3>
+      <div class="names">${c.cash.length} persona(s): ${namesOf(c.cash)}</div>
+    </div>
+
+    <div class="card">
+      <h3><span>📱 Bizum</span><span class="amt">${fmt(c.bizumTotal)}</span></h3>
+      ${entries.length ? bizHtml : `<div class="names"><i>Nadie ha pagado por Bizum.</i></div>`}
+    </div>
+
+    <div class="card">
+      <h3><span>💳 Tarjeta en el restaurante</span><span class="amt">${fmt(c.cardTotal)}</span></h3>
+      <div class="names">${c.card.length} persona(s): ${namesOf(c.card)}</div>
+    </div>
+
+    <div class="card big">
+      <h3>Caja de ${esc(S.collector)}</h3>
+      <div class="line"><span>Efectivo directo</span><b>${fmt(c.cashTotal)}</b></div>
+      <div class="line"><span>Efectivo entregado por Bizum</span><b>${fmt(c.handedTotal)}</b></div>
+      <div class="line"><span><b>Debería haber en la caja</b></span><b>${fmt(c.box)}</b></div>
+      <div class="line"><span>Pendiente de entregar (Bizum)</span><b class="${c.toHand?"warn":""}">${fmt(c.toHand)}</b></div>
+      ${c.bizumCollector?`<div class="line"><span>Bizum recibido por ${esc(S.collector)}</span><b>${fmt(c.bizumCollector)}</b></div>`:""}
+    </div>
+
+    <div class="card big">
+      <h3>Pago al restaurante</h3>
+      <div class="line"><span>Total a pagar</span><b>${fmt(c.total)}</b></div>
+      <div class="line"><span>Ya pagado con tarjeta</span><b>− ${fmt(c.cardTotal)}</b></div>
+      <div class="line"><span><b>A entregar en efectivo</b></span><b>${fmt(restCash)}</b></div>
+      <div class="hint">Las copas (5,50 €) no están incluidas: las paga cada uno aparte.</div>
+    </div>
+
+    <div class="card">
+      <h3><span>⏳ Pendientes</span><span class="amt">${c.pend.length}</span></h3>
+      <div class="names">${namesOf(c.pend)}</div>
+    </div>
+
+    <div class="actions"><button class="btn" id="copySum2">Copiar resumen</button><button class="btn" id="waSum2">WhatsApp</button></div>
+  `;
+}
+
+function summaryText(){
+  const c = calc();
+  const L = [];
+  L.push("🎄 Comida de Navidad · Popina");
+  L.push(`Pagados: ${c.paid.length}/${c.att.length} · Recaudado: ${fmt(c.collected)} · Falta: ${fmt(c.left)}`);
+  L.push("");
+  L.push(`💶 Efectivo (${fmt(c.cashTotal)}): ${c.cash.map(p=>p.name).join(", ")||"-"}`);
+  Object.entries(c.groups).forEach(([to,list])=>{
+    const amt = list.length*c.P;
+    let st = "";
+    if(to!==S.collector){ const h=Math.min(S.handed[to]||0,amt); st = amt-h>0 ? ` · debe entregar ${fmt(amt-h)}` : " · entregado"; }
+    L.push(`📱 Bizum a ${to} (${fmt(amt)}): ${list.map(p=>p.name).join(", ")}${st}`);
+  });
+  L.push(`💳 Tarjeta (${fmt(c.cardTotal)}): ${c.card.map(p=>p.name).join(", ")||"-"}`);
+  L.push("");
+  L.push(`Caja de ${S.collector}: ${fmt(c.box)}` + (c.toHand?` (+${fmt(c.toHand)} por entregar)`:""));
+  L.push(`Al restaurante en efectivo: ${fmt(c.total - c.cardTotal)}`);
+  if(c.pend.length) L.push(`⏳ Pendientes: ${c.pend.map(p=>p.name).join(", ")}`);
+  return L.join("\n");
+}
+
+function renderCfg(){
+  $("#price").value = S.price;
+  $("#collector").innerHTML = S.people.map(p=>`<option ${p.name===S.collector?"selected":""}>${esc(p.name)}</option>`).join("");
+}
+
+function render(){
+  const c = calc();
+  renderStats(c);
+  if(tab==="list") renderList();
+  if(tab==="sum") renderSum(c);
+  if(tab==="cfg") renderCfg();
+}
+
+/* ---------- Sheet ---------- */
+function openSheet(id){
+  cur = S.people.find(p=>p.id===id); if(!cur) return;
+  selM = cur.status==="paid" ? cur.method : null;
+  $("#shName").textContent = cur.name;
+  $("#shMeta").textContent = cur.status==="paid" ? "Pagado a las " + hhmm(cur.at) : (cur.status==="absent" ? "Marcado como que no viene" : "Pendiente de pago · " + fmt(+S.price||0));
+  $("#shNote").value = cur.note || "";
+  const others = S.people.filter(p=>p.id!==cur.id && p.status!=="absent").map(p=>p.name);
+  const opts = [S.collector, ...others.filter(n=>n!==S.collector)].filter(n=>n!==cur.name);
+  $("#bizumTo").innerHTML = opts.map(n=>`<option ${cur.to===n?"selected":""}>${esc(n)}</option>`).join("");
+  $("#shUndo").classList.toggle("hidden", cur.status==="pending");
+  $("#shUndo").textContent = cur.status==="absent" ? "Sí viene" : "Deshacer pago";
+  $("#shAbsent").classList.toggle("hidden", cur.status==="absent");
+  $("#shOk").textContent = cur.status==="paid" ? "Guardar cambios" : "Marcar como pagado";
+  updMethods();
+  $("#veil").classList.add("on"); $("#sheet").classList.add("on");
+}
+function closeSheet(){ $("#veil").classList.remove("on"); $("#sheet").classList.remove("on"); cur=null; }
+function updMethods(){
+  $$("#methods button").forEach(b=>b.classList.toggle("on", b.dataset.m===selM));
+  $("#bizumBox").classList.toggle("hidden", selM!=="bizum");
+  $("#cardHint").classList.toggle("hidden", selM!=="card");
+  $("#shOk").disabled = !selM; $("#shOk").style.opacity = selM ? 1 : .5;
+}
+$("#methods").addEventListener("click", e=>{ const b=e.target.closest("button"); if(!b) return; selM=b.dataset.m; updMethods(); });
+$("#veil").addEventListener("click", closeSheet);
+$("#shOk").addEventListener("click", ()=>{
+  if(!cur || !selM) return;
+  const wasPaid = cur.status==="paid";
+  cur.status="paid"; cur.method=selM;
+  cur.to = selM==="bizum" ? $("#bizumTo").value : undefined;
+  cur.note = $("#shNote").value.trim() || undefined;
+  if(!wasPaid) cur.at = Date.now();
+  const n = cur.name; save(); closeSheet(); render(); toast("🎉 " + n + " · pagado");
+  if(!wasPaid) confetti();
+});
+$("#shUndo").addEventListener("click", ()=>{
+  if(!cur) return;
+  cur.status="pending"; delete cur.method; delete cur.to; delete cur.at;
+  save(); closeSheet(); render(); toast("Deshecho");
+});
+$("#shAbsent").addEventListener("click", ()=>{
+  if(!cur) return;
+  cur.status="absent"; delete cur.method; delete cur.to; delete cur.at;
+  save(); closeSheet(); render(); toast(cur ? "" : "Marcado: no viene");
+});
+$("#shDel").addEventListener("click", ()=>{
+  if(!cur) return;
+  if(deletePerson(cur.id)) closeSheet();
+});
+
+/* ---------- Eventos ---------- */
+$("#list").addEventListener("click", e=>{
+  const d=e.target.closest("[data-del]"); if(d){ e.stopPropagation(); deletePerson(+d.dataset.del); return; }
+  const r=e.target.closest(".row"); if(r) openSheet(+r.dataset.id);
+});
+$("#hero").addEventListener("click", ()=>$("#zoom").classList.add("on"));
+$("#zoom").addEventListener("click", ()=>$("#zoom").classList.remove("on"));
+$("#q").addEventListener("input", renderList);
+$("#chips").addEventListener("click", e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  filter=b.dataset.f; $$("#chips button").forEach(x=>x.classList.toggle("on",x===b)); renderList();
+});
+$$(".tabs button").forEach(b=>b.addEventListener("click", ()=>{
+  tab=b.dataset.tab; $$(".tabs button").forEach(x=>x.classList.toggle("on",x===b));
+  ["list","sum","cfg"].forEach(t=>$("#tab-"+t).classList.toggle("hidden", t!==tab));
+  render(); window.scrollTo({top:0});
+}));
+function addPerson(){
+  const n=$("#newName").value.trim(); if(!n) return;
+  S.people.push({id:S.nextId++, name:n, status:"pending"}); $("#newName").value="";
+  save(); render(); toast("Añadido: " + n);
+}
+$("#addBtn").addEventListener("click", addPerson);
+$("#newName").addEventListener("keydown", e=>{ if(e.key==="Enter") addPerson(); });
+
+$("#tab-sum").addEventListener("click", e=>{
+  const h=e.target.closest("[data-hand]"), u=e.target.closest("[data-unhand]");
+  if(h){ const to=h.dataset.hand; const c=calc(); S.handed[to]=(c.groups[to]||[]).length*c.P; save(); render(); toast("✔ " + to + " ha entregado el efectivo"); }
+  if(u){ delete S.handed[u.dataset.unhand]; save(); render(); }
+  if(e.target.id==="copySum2") copySummary();
+  if(e.target.id==="waSum2") waSummary();
+});
+
+$("#price").addEventListener("change", e=>{ const v=parseFloat(String(e.target.value).replace(",", ".")); if(!isNaN(v)&&v>=0){ S.price=v; save(); render(); } });
+$("#collector").addEventListener("change", e=>{ S.collector=e.target.value; save(); render(); });
+
+function copySummary(){
+  const t=summaryText();
+  (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject())
+    .then(()=>toast("Resumen copiado")).catch(()=>{ prompt("Copia el resumen:", t); });
+}
+function waSummary(){ window.open("https://wa.me/?text=" + encodeURIComponent(summaryText()), "_blank"); }
+$("#copySum").addEventListener("click", copySummary);
+$("#waSum").addEventListener("click", waSummary);
+
+$("#exportBtn").addEventListener("click", ()=>{
+  const blob=new Blob([JSON.stringify(S,null,2)],{type:"application/json"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="comida-navidad-datos.json"; a.click();
+});
+$("#importBtn").addEventListener("click", ()=>$("#fileIn").click());
+$("#fileIn").addEventListener("change", e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=()=>{ try{ const d=JSON.parse(r.result); if(!Array.isArray(d.people)) throw 0; S=d; save(); render(); toast("Datos importados"); }catch(err){ toast("Archivo no válido"); } };
+  r.readAsText(f); e.target.value="";
+});
+$("#resetBtn").addEventListener("click", ()=>{
+  if(!confirm("Se borrarán todos los pagos y se volverá a la lista inicial. ¿Seguro?")) return;
+  S=fresh(); save(); render(); toast("Reiniciado");
+});
+
+let tt;
+function toast(m){ if(!m) return; const t=$("#toast"); t.textContent=m; t.classList.add("on"); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove("on"),1800); }
+
+render();
+</script>
+</body>
+</html>
