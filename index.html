@@ -3,63 +3,105 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#4a0d1a">
-<title>Comida de Navidad · Popina</title>
+<meta name="theme-color" content="#151515" id="metaTheme">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Reparto">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Reparto de evento</title>
 <style>
   :root{
-    --bg:#3a0a15; --bg2:#4a0d1a; --card:#fff8ec; --ink:#2b1a14; --muted:#7a6a60;
-    --gold:#d9b45a; --gold2:#f3d98b; --green:#1f6b45; --blue:#1d5fa8; --purple:#7a3fa0; --red:#b3261e;
+    --bg1:#2b2b2b; --bg2:#111; --bg3:#1c1c1c; --bar:#151515; --accent:#c9a54c; --accent2:#e8d49a; --on:#111;
+    --card:#fffaf2; --ink:#2b1a14; --muted:#7a6a60; --green:#1f6b45; --blue:#1d5fa8; --purple:#7a3fa0; --red:#b3261e;
   }
   *{box-sizing:border-box}
   html,body{margin:0}
-  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);
-       background-image:radial-gradient(circle at 20% 0%,#5c1424 0,transparent 55%),radial-gradient(circle at 90% 30%,#4d1020 0,transparent 50%);
-       min-height:100vh;padding-bottom:env(safe-area-inset-bottom)}
-  .wrap{max-width:640px;margin:0 auto;padding:0 12px 40px}
-  header{text-align:center;color:var(--gold2);padding:18px 8px 8px}
-  header h1{font-family:Georgia,"Times New Roman",serif;font-size:26px;letter-spacing:2px;margin:0;color:var(--gold)}
-  header .sub{font-family:Georgia,serif;font-size:15px;letter-spacing:3px;margin-top:2px}
-  header .info{font-size:13px;color:#e8d6b0;margin-top:6px;opacity:.9}
-  .stats{position:sticky;top:0;z-index:5;background:var(--bg2);border-bottom:1px solid #6b2333;margin:0 -12px;padding:10px 12px;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);min-height:100vh;
+       background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 50%,var(--bg3) 100%) fixed;
+       padding-bottom:env(safe-area-inset-bottom);transition:background .4s}
+  .wrap{max-width:640px;margin:0 auto;padding:0 12px 48px;position:relative;z-index:2}
+  .hidden{display:none!important}
+
+  /* Cabecera */
+  header{text-align:center;color:var(--accent2);padding:calc(10px + env(safe-area-inset-top)) 8px 8px}
+  .garland{font-size:22px;letter-spacing:6px;padding-top:6px;animation:twinkle 2.4s ease-in-out infinite;color:var(--accent)}
+  @keyframes twinkle{50%{filter:brightness(1.5) drop-shadow(0 0 6px var(--accent2))}}
+  .hero{display:block;width:100%;max-width:420px;margin:10px auto 0;border-radius:18px;border:3px solid var(--accent);
+        box-shadow:0 0 0 4px rgba(255,255,255,.08),0 12px 30px rgba(0,0,0,.45);cursor:zoom-in;animation:pop .6s ease}
+  @keyframes pop{from{transform:scale(.94);opacity:0}}
+  header h1{font-family:Georgia,"Times New Roman",serif;font-size:30px;letter-spacing:1px;margin:12px 0 0;color:var(--accent);text-shadow:0 2px 10px rgba(0,0,0,.35)}
+  header .evsub{font-family:Georgia,serif;font-size:15px;letter-spacing:2px;margin-top:2px;text-transform:uppercase}
+  header .info{display:inline-block;margin-top:10px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:6px 14px;font-size:13.5px;color:#fff}
+  .hbtns{display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+  .menu{max-width:420px;margin:10px auto 0;text-align:left;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.18);border-radius:14px;color:#fff;padding:0 14px}
+  .menu summary{cursor:pointer;padding:10px 0;font-weight:700;color:var(--accent2);list-style:none}
+  .menu summary::-webkit-details-marker{display:none}
+  .menu ul{margin:0 0 10px;padding-left:18px;line-height:1.6}
+  .menu .extras{border-top:1px dashed rgba(255,255,255,.25);padding:8px 0 12px;font-size:14px;color:var(--accent2)}
+
+  /* Barra fija */
+  .stats{position:sticky;top:0;z-index:5;background:var(--bar);border-bottom:1px solid rgba(255,255,255,.12);margin:12px -12px 0;padding:10px 12px;box-shadow:0 4px 12px rgba(0,0,0,.25)}
   .stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
-  .stat{background:rgba(255,255,255,.06);border:1px solid rgba(217,180,90,.35);border-radius:12px;padding:6px 4px}
-  .stat b{display:block;font-size:20px;color:#fff}
-  .stat span{font-size:11px;color:#e8d6b0;text-transform:uppercase;letter-spacing:.5px}
-  .bar{height:8px;background:rgba(255,255,255,.12);border-radius:8px;margin-top:8px;overflow:hidden}
-  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));width:0;transition:width .3s}
+  .stat{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:6px 4px}
+  .stat b{display:block;font-size:20px}
+  .stat:nth-child(1) b{color:#9ff0b8}.stat:nth-child(2) b{color:var(--accent2)}.stat:nth-child(3) b{color:#ffb3b3}
+  .stat span{font-size:11px;color:#eee;text-transform:uppercase;letter-spacing:.5px;opacity:.85}
+  .bar{height:12px;background:rgba(255,255,255,.15);border-radius:8px;margin-top:8px;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;transition:width .3s;
+         background:repeating-linear-gradient(45deg,var(--accent) 0 10px,var(--accent2) 10px 20px);background-size:28px 28px;animation:candy 1s linear infinite}
+  @keyframes candy{to{background-position:28px 0}}
   .tabs{display:flex;gap:6px;margin-top:10px}
-  .tabs button{flex:1;border:0;border-radius:10px;padding:9px 4px;font-weight:600;font-size:14px;background:rgba(255,255,255,.08);color:#f1e3c4}
-  .tabs button.on{background:var(--gold);color:#3a0a15}
+  .tabs button{flex:1;border:0;border-radius:10px;padding:9px 4px;font-weight:600;font-size:14px;background:rgba(255,255,255,.1);color:#f4f4f4;cursor:pointer}
+  .tabs button.on{background:var(--accent);color:var(--on)}
+
+  /* Lista */
   .tools{display:flex;gap:6px;margin:12px 0 8px}
-  .tools input{flex:1;min-width:0;border:0;border-radius:10px;padding:10px 12px;font-size:16px;background:var(--card)}
+  .tools input,.add input{flex:1;min-width:0;border:0;border-radius:10px;padding:10px 12px;font-size:16px;background:var(--card)}
   .chips{display:flex;gap:6px;margin-bottom:10px;overflow-x:auto}
-  .chips button{border:1px solid rgba(217,180,90,.5);background:transparent;color:#f1e3c4;border-radius:999px;padding:6px 12px;font-size:13px;white-space:nowrap}
-  .chips button.on{background:var(--gold2);color:#3a0a15;border-color:var(--gold2)}
+  .chips button{border:1px solid rgba(255,255,255,.35);background:transparent;color:#f4f4f4;border-radius:999px;padding:6px 12px;font-size:13px;white-space:nowrap;cursor:pointer}
+  .chips button.on{background:var(--accent2);color:var(--on);border-color:var(--accent2)}
   .list{display:flex;flex-direction:column;gap:7px}
-  .row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;border-radius:12px;padding:12px;background:var(--card);font-size:16px;color:var(--ink);border-left:6px solid #c9b8a0;cursor:pointer}
-  .row .num{width:24px;color:var(--muted);font-size:13px;text-align:right;flex:none}
-  .row .nm{flex:1;font-weight:600}
-  .row .badge{font-size:12.5px;padding:4px 8px;border-radius:8px;background:#efe3cf;color:#6a5544;white-space:nowrap;max-width:55%;overflow:hidden;text-overflow:ellipsis}
+  .row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;border-radius:12px;padding:10px 12px;background:var(--card);font-size:16px;color:var(--ink);
+       border-left:6px solid #c9b8a0;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.18);transition:transform .12s}
+  .row:active{transform:scale(.98)}
+  .av{width:36px;height:36px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:800;color:#fff;font-size:14px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)}
+  .row .nm{flex:1;font-weight:600;min-width:0}
+  .row .badge{font-size:12.5px;padding:4px 8px;border-radius:8px;background:#efe3cf;color:#6a5544;white-space:nowrap;max-width:50%;overflow:hidden;text-overflow:ellipsis}
   .row.paid{border-left-color:var(--green);background:#eef7ef}
   .row.paid .badge{background:#d4ecd9;color:#174d33}
+  .row.paid .av{font-size:0;background:var(--green)!important}
+  .row.paid .av::after{content:"✓";font-size:18px}
   .row.paid.m-bizum{border-left-color:var(--blue);background:#edf3fb}
   .row.paid.m-bizum .badge{background:#d6e4f6;color:#163f70}
+  .row.paid.m-bizum .av{background:var(--blue)!important}
   .row.paid.m-card{border-left-color:var(--purple);background:#f4eef8}
   .row.paid.m-card .badge{background:#e6d8ef;color:#4e2468}
+  .row.paid.m-card .av{background:var(--purple)!important}
   .row.absent{opacity:.55;border-left-color:#999}
   .row.absent .nm{text-decoration:line-through}
+  .del{flex:none;border:0;background:transparent;font-size:17px;padding:4px 2px 4px 6px;cursor:pointer;opacity:.55}
   .add{display:flex;gap:6px;margin-top:12px}
-  .add input{flex:1;min-width:0;border:0;border-radius:10px;padding:10px 12px;font-size:16px;background:var(--card)}
-  .btn{border:0;border-radius:10px;padding:10px 14px;font-weight:700;font-size:15px;background:var(--gold);color:#3a0a15;cursor:pointer}
-  .btn.ghost{background:transparent;border:1px solid var(--gold);color:var(--gold2)}
+  .empty-card{background:var(--card);border-radius:16px;padding:22px 16px;text-align:center}
+  .empty-card .big{font-size:42px}
+  .empty-card p{color:var(--muted);margin:6px 0 14px}
+  .party{background:linear-gradient(135deg,#1f6b45,#2f8f5e);color:#fff;text-align:center;font-size:18px;font-weight:800;border-radius:14px;padding:14px;margin:0 0 10px;animation:pop .5s}
+
+  /* Botones y tarjetas */
+  .btn{border:0;border-radius:10px;padding:10px 14px;font-weight:700;font-size:15px;background:var(--accent);color:var(--on);cursor:pointer}
+  .btn.ghost{background:rgba(0,0,0,.2);border:1px solid var(--accent);color:var(--accent2)}
+  .btn.line{background:#fff;border:1px solid #d7c6ab;color:var(--ink)}
   .btn.danger{background:var(--red);color:#fff}
+  .btn.soft-danger{background:#fbe3e1;color:var(--red);border:1px solid #f1b8b3}
   .card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:10px}
   .card h3{margin:0 0 8px;font-size:16px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
   .card h3 .amt{font-size:18px}
   .card .names{font-size:14px;color:#4b3b32;line-height:1.5}
-  .card .hint{font-size:12.5px;color:var(--muted);margin-top:6px}
-  .card.big{border:2px solid var(--gold)}
-  .line{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed #dccbb2;font-size:15px}
+  .hint{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.4}
+  .card.big{border:2px solid var(--accent)}
+  .line{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px dashed #dccbb2;font-size:15px}
   .line:last-child{border-bottom:0}
   .line b{white-space:nowrap}
   .sub-card{background:#f3ead9;border-radius:10px;padding:10px;margin-top:8px}
@@ -69,11 +111,21 @@
   .warn{color:var(--red);font-weight:700}
   .small-btn{border:0;border-radius:8px;padding:6px 10px;font-size:13px;font-weight:700;background:var(--green);color:#fff;cursor:pointer}
   .small-btn.undo{background:#8a7a6a}
-  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
-  .actions .btn{flex:1}
-  label.f{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
-  .f-input,select{width:100%;border:1px solid #d7c6ab;border-radius:10px;padding:10px 12px;font-size:16px;background:#fff}
-  /* sheet */
+  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .actions .btn{flex:1;min-width:140px}
+  label.f{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px;font-weight:600}
+  .f-input,select,textarea{width:100%;border:1px solid #d7c6ab;border-radius:10px;padding:10px 12px;font-size:16px;background:#fff;font-family:inherit;color:var(--ink)}
+  textarea{resize:vertical;min-height:90px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:8px}
+  .theme{border:3px solid transparent;border-radius:14px;padding:10px 6px;color:#fff;font-weight:700;font-size:13px;text-align:center;cursor:pointer}
+  .theme .e{display:block;font-size:24px;margin-bottom:2px}
+  .theme.on{border-color:var(--ink);box-shadow:0 0 0 2px #fff inset}
+  .imgprev{display:block;max-width:160px;border-radius:10px;margin-top:8px;border:2px solid #d7c6ab}
+  .switch{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px}
+  .switch input{width:20px;height:20px}
+
+  /* Hoja inferior */
   .veil{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;z-index:20}
   .veil.on{display:block}
   .sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;background:var(--card);border-radius:18px 18px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));
@@ -89,53 +141,34 @@
   .methods button.on[data-m=card]{border-color:var(--purple);background:#efe3f6}
   .confirm{width:100%;margin-top:14px;padding:15px;font-size:17px}
   .link{background:none;border:0;color:var(--red);text-decoration:underline;font-size:14px;padding:8px 0;cursor:pointer}
-  .row-links{display:flex;justify-content:space-between;gap:10px;margin-top:8px}
-  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);background:#222;color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;z-index:30;transition:transform .2s;pointer-events:none}
-  .toast.on{transform:translateX(-50%) translateY(0)}
-  .hidden{display:none!important}
-  .empty{color:#e8d6b0;text-align:center;padding:20px;font-size:14px}
+  .link.neutral{color:var(--muted)}
+  .row-links{display:flex;justify-content:space-between;gap:10px;margin-top:8px;flex-wrap:wrap}
 
-  /* ---- Alegría navideña ---- */
-  body{background:linear-gradient(180deg,#5a0f1f 0%,#3a0a15 45%,#123d2a 100%) fixed}
-  .garland{font-size:22px;letter-spacing:6px;text-align:center;padding-top:10px;animation:twinkle 2.4s ease-in-out infinite}
-  @keyframes twinkle{50%{filter:brightness(1.5) drop-shadow(0 0 6px #ffd96a)}}
-  .hero{display:block;width:100%;max-width:420px;margin:8px auto 0;border-radius:18px;border:3px solid var(--gold);
-        box-shadow:0 0 0 4px rgba(217,180,90,.25),0 12px 30px rgba(0,0,0,.45);cursor:zoom-in;animation:pop .6s ease}
-  @keyframes pop{from{transform:scale(.94);opacity:0}}
-  header .info{display:inline-block;margin-top:10px;background:rgba(0,0,0,.25);border:1px solid rgba(217,180,90,.4);border-radius:999px;padding:6px 14px}
-  .bar{height:12px;background:rgba(255,255,255,.15)}
-  .bar i{background:repeating-linear-gradient(45deg,#e63946 0 10px,#fff 10px 20px);animation:candy 1s linear infinite;background-size:28px 28px}
-  @keyframes candy{to{background-position:28px 0}}
-  .stat{background:rgba(255,255,255,.08)}
-  .stat:nth-child(1) b{color:#9ff0b8}.stat:nth-child(2) b{color:var(--gold2)}.stat:nth-child(3) b{color:#ffb3b3}
-  .av{width:36px;height:36px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:800;color:#fff;font-size:14px;
-      box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)}
-  .row{box-shadow:0 3px 10px rgba(0,0,0,.18);transition:transform .12s}
-  .row:active{transform:scale(.98)}
-  .row.paid .av::after{content:"✓";position:absolute}
-  .row.paid .av{font-size:0;background:var(--green)!important}
-  .row.paid .av::after{position:static;font-size:18px}
-  .row.paid.m-bizum .av{background:var(--blue)!important}
-  .row.paid.m-card .av{background:var(--purple)!important}
-  .del{flex:none;border:0;background:transparent;font-size:17px;padding:4px 2px 4px 6px;cursor:pointer;opacity:.55}
-  .del:hover{opacity:1}
-  .btn-del{width:100%;margin-top:10px;background:#fbe3e1;color:var(--red);border:1px solid #f1b8b3}
-  .party{background:linear-gradient(135deg,#1f6b45,#2f8f5e);color:#fff;text-align:center;font-size:18px;font-weight:800;border-radius:14px;padding:14px;margin:12px 0;animation:pop .5s}
-  .snow{position:fixed;top:-20px;color:#fff;pointer-events:none;z-index:1;opacity:.8;animation:fall linear forwards}
-  @keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
-  .wrap{position:relative;z-index:2}
+  /* Efectos */
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(90px);background:#222;color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;z-index:60;transition:transform .2s;pointer-events:none;max-width:90vw;text-align:center}
+  .toast.on{transform:translateX(-50%) translateY(0)}
+  .fxp{position:fixed;top:-30px;color:#fff;pointer-events:none;z-index:1;opacity:.8;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(112vh) rotate(360deg)}}
   .conf{position:fixed;width:9px;height:14px;z-index:40;pointer-events:none;border-radius:2px;animation:conf 1.4s ease-out forwards}
   @keyframes conf{to{transform:translate(var(--x),var(--y)) rotate(720deg);opacity:0}}
   .zoom{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:50;display:none;place-items:center;padding:16px}
   .zoom.on{display:grid}.zoom img{max-width:100%;max-height:100%;border-radius:12px}
+  .empty{color:#eee;text-align:center;padding:20px;font-size:14px}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <div class="garland">🎄✨🎁✨🔔✨🎅✨🎄</div>
-    <img class="hero" id="hero" src="cartel.jpg" alt="Cartel Popina, picoteo navideño 35 €">
-    <div class="info">📅 Viernes 11 dic · 🕒 15:00 h · 📍 Plaza de los Alféreces, 10</div>
+    <div class="garland" id="garland"></div>
+    <img class="hero hidden" id="hero" alt="Imagen del evento">
+    <h1 id="evTitle"></h1>
+    <div class="evsub" id="evSub"></div>
+    <div class="info hidden" id="evInfo"></div>
+    <details class="menu hidden" id="evMenu"><summary>🍽️ Ver menú</summary><div id="evMenuBody"></div></details>
+    <div class="hbtns">
+      <button class="btn ghost" id="customBtn">🎨 Personalizar</button>
+      <button class="btn ghost hidden" id="installBtn">📲 Instalar app</button>
+    </div>
   </header>
 
   <div class="stats">
@@ -148,20 +181,22 @@
     <div class="tabs">
       <button data-tab="list" class="on">Lista</button>
       <button data-tab="sum">Resumen</button>
-      <button data-tab="cfg">Ajustes</button>
+      <button data-tab="ev">Evento</button>
     </div>
   </div>
 
   <!-- LISTA -->
   <section id="tab-list">
-    <div class="tools"><input id="q" type="search" placeholder="Buscar persona…" autocomplete="off"></div>
-    <div class="chips" id="chips">
-      <button data-f="all" class="on">Todos</button>
-      <button data-f="pending">Pendientes</button>
-      <button data-f="paid">Pagados</button>
-      <button data-f="absent">No vienen</button>
+    <div id="listTools">
+      <div class="tools"><input id="q" type="search" placeholder="Buscar persona…" autocomplete="off"></div>
+      <div class="chips" id="chips">
+        <button data-f="all" class="on">Todos</button>
+        <button data-f="pending">Pendientes</button>
+        <button data-f="paid">Pagados</button>
+        <button data-f="absent">No vienen</button>
+      </div>
     </div>
-    <div id="party"></div>
+    <div id="party" style="margin-top:12px"></div>
     <div class="list" id="list"></div>
     <div class="add">
       <input id="newName" placeholder="Añadir persona" autocomplete="off">
@@ -172,32 +207,99 @@
   <!-- RESUMEN -->
   <section id="tab-sum" class="hidden" style="margin-top:12px"></section>
 
-  <!-- AJUSTES -->
-  <section id="tab-cfg" class="hidden" style="margin-top:12px">
+  <!-- EVENTO / PERSONALIZAR -->
+  <section id="tab-ev" class="hidden" style="margin-top:12px">
     <div class="card">
-      <label class="f" style="margin-top:0">Precio por persona (€)</label>
-      <input class="f-input" id="price" type="number" min="0" step="0.5" inputmode="decimal">
-      <label class="f">Quién recoge el dinero en la entrada</label>
-      <select id="collector"></select>
-      <div class="hint">Si alguien hace Bizum a esta persona, no hay efectivo que entregar: lo pone ella de su bolsillo.</div>
+      <h3>📝 Datos del evento</h3>
+      <label class="f">Nombre del evento</label>
+      <input class="f-input" id="fTitle" placeholder="Ej.: Comida de Navidad">
+      <label class="f">Subtítulo (opcional)</label>
+      <input class="f-input" id="fSub" placeholder="Ej.: Restaurante Popina">
+      <div class="grid2">
+        <div><label class="f">Fecha</label><input class="f-input" id="fDate" type="date"></div>
+        <div><label class="f">Hora</label><input class="f-input" id="fTime" type="time"></div>
+      </div>
+      <label class="f">Lugar</label>
+      <input class="f-input" id="fPlace" placeholder="Ej.: Plaza de los Alféreces, 10">
+      <label class="f">Menú (una línea por plato)</label>
+      <textarea id="fMenu" placeholder="Ensaladilla&#10;Tabla de quesos&#10;Croquetas caseras"></textarea>
+      <label class="f">Otros detalles (bebidas, copas, notas…)</label>
+      <textarea id="fExtras" style="min-height:60px" placeholder="Ej.: Bebidas incluidas. Copas a 5,50 €"></textarea>
     </div>
+
     <div class="card">
-      <h3>Copias y reinicio</h3>
+      <h3>🖼️ Imagen o cartel</h3>
+      <div class="actions" style="margin-top:0">
+        <button class="btn line" id="fImgBtn">Elegir imagen</button>
+        <button class="btn soft-danger hidden" id="fImgDel">Quitar imagen</button>
+      </div>
+      <input type="file" id="fImg" accept="image/*" class="hidden">
+      <img class="imgprev hidden" id="fImgPrev" alt="Vista previa">
+      <div class="hint">Se reduce automáticamente para que ocupe poco.</div>
+    </div>
+
+    <div class="card">
+      <h3>🎨 Tema</h3>
+      <div class="themes" id="themes"></div>
+      <label class="switch"><input type="checkbox" id="fAnim"> Animaciones (nieve, globos, confeti…)</label>
+    </div>
+
+    <div class="card">
+      <h3>💶 Precio</h3>
+      <label class="f">Cómo se calcula</label>
+      <select id="fMode">
+        <option value="fixed">Precio fijo por persona</option>
+        <option value="total">Coste total a repartir entre los que van</option>
+      </select>
+      <div id="boxFixed"><label class="f">Precio por persona (€)</label><input class="f-input" id="fPrice" type="number" min="0" step="0.01" inputmode="decimal"></div>
+      <div id="boxTotal" class="hidden"><label class="f">Coste total (€)</label><input class="f-input" id="fTotal" type="number" min="0" step="0.01" inputmode="decimal"></div>
+      <div class="hint" id="priceHint"></div>
+      <label class="f">Quién recoge el dinero</label>
+      <select id="fCollector"></select>
+      <div class="hint">Si alguien hace Bizum a quien recoge, no hay efectivo que entregar: lo pone esa persona de su bolsillo.</div>
+    </div>
+
+    <div class="card">
+      <h3>👥 Personas <span class="amt" id="peopleCount"></span></h3>
+      <label class="f">Pega una lista (una por línea, o separadas por comas)</label>
+      <textarea id="fList" placeholder="1.- Raúl&#10;2.- Marisa&#10;3.- Ángel"></textarea>
+      <div class="hint">Puedes pegar directamente la lista de WhatsApp: se quitan solos los números, guiones y viñetas. No se añaden nombres repetidos.</div>
+      <div class="actions"><button class="btn" id="fListAdd">Añadir a la lista</button></div>
       <div class="actions">
+        <button class="btn line" id="fCsvBtn">Importar CSV / Excel</button>
+        <button class="btn line" id="fCsvExp">Exportar CSV</button>
+      </div>
+      <input type="file" id="fCsv" accept=".csv,.txt,text/csv,text/plain" class="hidden">
+      <div class="hint">CSV: el nombre va en la primera columna. Desde Excel: "Guardar como → CSV".</div>
+      <div class="actions"><button class="btn soft-danger" id="fClearPeople">Vaciar lista de personas</button></div>
+    </div>
+
+    <div class="card">
+      <h3>📤 Compartir y guardar</h3>
+      <div class="actions" style="margin-top:0">
         <button class="btn" id="copySum">Copiar resumen</button>
         <button class="btn" id="waSum">Enviar por WhatsApp</button>
       </div>
       <div class="actions">
-        <button class="btn ghost" style="color:var(--ink)" id="exportBtn">Exportar datos</button>
-        <button class="btn ghost" style="color:var(--ink)" id="importBtn">Importar datos</button>
+        <button class="btn line" id="exportBtn">Guardar evento (archivo)</button>
+        <button class="btn line" id="importBtn">Abrir evento (archivo)</button>
       </div>
-      <div class="actions"><button class="btn danger" id="resetBtn">Reiniciar todo</button></div>
-      <div class="hint">Los datos se guardan solo en este móvil o navegador. Si cambias de dispositivo, usa "Exportar" y luego "Importar".</div>
+      <input type="file" id="fileIn" accept="application/json,.json" class="hidden">
+      <div class="hint">Los datos se guardan en este móvil o navegador. Con "Guardar evento" tienes una copia completa (con imagen y personas) para pasarla a otro móvil o reutilizarla en otro evento.</div>
+      <div class="hint hidden" id="iosHint">📲 Para instalarla en el iPhone: botón Compartir de Safari → "Añadir a pantalla de inicio".</div>
+    </div>
+
+    <div class="card">
+      <h3>♻️ Nuevo evento</h3>
+      <div class="actions" style="margin-top:0">
+        <button class="btn soft-danger" id="resetPay">Borrar pagos (mantener personas y diseño)</button>
+        <button class="btn danger" id="resetAll">Empezar de cero</button>
+      </div>
     </div>
   </section>
 </div>
 
-<!-- SHEET -->
+<!-- HOJA DE PAGO -->
 <div class="veil" id="veil"></div>
 <div class="sheet" id="sheet">
   <h2 id="shName"></h2>
@@ -210,48 +312,81 @@
   <div id="bizumBox" class="hidden">
     <label class="f">¿A quién le ha hecho el Bizum?</label>
     <select id="bizumTo"></select>
-    <div class="hint" style="font-size:12.5px;color:var(--muted);margin-top:4px">Esa persona tendrá que entregar el efectivo en su nombre.</div>
+    <div class="hint">Esa persona tendrá que entregar el efectivo en su nombre.</div>
   </div>
-  <div id="cardHint" class="hidden hint" style="font-size:12.5px;color:var(--muted);margin-top:8px">Paga directamente con tarjeta en el restaurante.</div>
+  <div id="cardHint" class="hidden hint">Paga directamente con tarjeta en el establecimiento.</div>
   <label class="f">Nota (opcional)</label>
   <input class="f-input" id="shNote" placeholder="Ej.: paga también lo de su pareja" autocomplete="off">
   <button class="btn confirm" id="shOk">Marcar como pagado</button>
   <div class="row-links">
     <button class="link" id="shUndo">Deshacer pago</button>
     <button class="link" id="shAbsent">Marcar "No viene" (se queda tachado)</button>
+    <button class="link neutral" id="shRename">✏️ Cambiar nombre</button>
   </div>
-  <button class="btn btn-del" id="shDel">🗑 Eliminar de la lista (se ha caído)</button>
+  <button class="btn soft-danger" style="width:100%;margin-top:10px" id="shDel">🗑 Eliminar de la lista (se ha caído)</button>
 </div>
-<div class="zoom" id="zoom"><img src="cartel.jpg" alt="Cartel"></div>
-<input type="file" id="fileIn" accept="application/json" class="hidden">
+<div class="zoom" id="zoom"><img id="zoomImg" alt="Imagen del evento"></div>
 <div class="toast" id="toast"></div>
 
 <script>
-const KEY = "popina-navidad-2026";
-const NAMES = ["Raúl","Marisa","Grajera","María Méndez","Ana Maldonado","Ángel","Zoraida","Nati","Joaquina","María Gómez","Montaña","Paqui","Manchón","Juan","Álvaro","Isabel Nevado","Lola","Pruden","Mari Carmen","Javi Ramos","Carla","Rosa","Fátima","Raquel","Inés","Lupe"];
+const KEY = "reparto-evento-v1";
+
+const THEMES = {
+  navidad:  {name:"Navidad",    e:"🎄", garland:"🎄✨🎁✨🔔✨🎅✨🎄", fx:["❄","•"], rate:450,
+             v:{bg1:"#5a0f1f",bg2:"#3a0a15",bg3:"#123d2a",bar:"#4a0d1a",accent:"#d9b45a",accent2:"#f3d98b",on:"#3a0a15"},
+             conf:["#e63946","#ffd166","#06d6a0","#ffffff","#d9b45a"]},
+  cumple:   {name:"Cumpleaños", e:"🎂", garland:"🎈🎉🎂🎁🎉🎈", fx:["🎈","🎉","✨"], rate:1100,
+             v:{bg1:"#7b1fa2",bg2:"#4a148c",bg3:"#ad1457",bar:"#4a148c",accent:"#ffca28",accent2:"#ffe082",on:"#3a1050"},
+             conf:["#ff4081","#ffca28","#40c4ff","#69f0ae","#ffffff"]},
+  verano:   {name:"Verano",     e:"☀️", garland:"☀️🌴🍉🏖️🍹🌴☀️", fx:["○","◦","·"], rate:600,
+             v:{bg1:"#0288d1",bg2:"#01579b",bg3:"#00897b",bar:"#01579b",accent:"#ffd54f",accent2:"#fff3b0",on:"#013a63"},
+             conf:["#ffd54f","#ff7043","#4dd0e1","#ffffff","#81c784"]},
+  elegante: {name:"Elegante",   e:"🥂", garland:"✦ 🥂 ✦ 🍾 ✦ 🥂 ✦", fx:["✦","·"], rate:700,
+             v:{bg1:"#2b2b2b",bg2:"#111111",bg3:"#1c1c1c",bar:"#151515",accent:"#c9a54c",accent2:"#e8d49a",on:"#111111"},
+             conf:["#c9a54c","#e8d49a","#ffffff","#9e9e9e"]},
+  campo:    {name:"Comida / Campo", e:"🍽️", garland:"🌿🍽️🍷🧀🍖🍷🍽️🌿", fx:["🍃"], rate:1300,
+             v:{bg1:"#4e7d2a",bg2:"#1b5e20",bg3:"#4e342e",bar:"#1b4d1f",accent:"#ffb74d",accent2:"#ffe0b2",on:"#2b1a07"},
+             conf:["#ffb74d","#aed581","#ffffff","#ff8a65"]}
+};
 
 const $ = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
-const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const norm = s => String(s).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
-const fmt = n => (Math.round(n*100)/100).toLocaleString("es-ES",{minimumFractionDigits:(n%1)?2:0,maximumFractionDigits:2}) + " €";
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm = s => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+const fmt = n => { const r = Math.round((+n||0)*100)/100; return r.toLocaleString("es-ES",{minimumFractionDigits:(r%1)?2:0,maximumFractionDigits:2}) + " €"; };
 const hhmm = t => t ? new Date(t).toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"}) : "";
 
-function fresh(){
-  return {price:35, collector:"Raúl", nextId:NAMES.length+1,
-          people:NAMES.map((n,i)=>({id:i+1,name:n,status:"pending"})), handed:{}};
+function blank(){
+  return {event:{title:"Mi evento",subtitle:"",date:"",time:"",place:"",menu:"",extras:"",image:"",theme:"elegante",anim:true},
+          priceMode:"fixed", price:0, totalCost:0, collector:"", nextId:1, people:[], handed:{}};
 }
 function load(){
-  try{ const r = localStorage.getItem(KEY); if(r){ const d = JSON.parse(r); if(d && Array.isArray(d.people)) return d; } }catch(e){}
-  return fresh();
+  try{
+    const r = localStorage.getItem(KEY);
+    if(r){ const d = JSON.parse(r); if(d && Array.isArray(d.people)) return normalize(d); }
+  }catch(e){}
+  return blank();
+}
+function normalize(d){
+  const b = blank();
+  const out = Object.assign(b, d);
+  out.event = Object.assign(blank().event, d.event || {});
+  out.handed = d.handed || {};
+  out.nextId = Math.max(d.nextId || 1, ...out.people.map(p=>p.id+1), 1);
+  return out;
 }
 let S = load();
-function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(S)); return true; }
+  catch(e){ toast("⚠ No se ha podido guardar (¿imagen demasiado grande?)"); return false; }
+}
 
 let filter = "all", tab = "list", cur = null, selM = null;
 
+/* ---------- Cálculos ---------- */
 function calc(){
   const att = S.people.filter(p=>p.status!=="absent");
+  const P = S.priceMode==="total" ? (att.length ? Math.round((+S.totalCost||0)/att.length*100)/100 : 0) : (+S.price||0);
   const paid = att.filter(p=>p.status==="paid");
   const pend = att.filter(p=>p.status==="pending");
   const cash = paid.filter(p=>p.method==="cash");
@@ -259,20 +394,71 @@ function calc(){
   const bizum = paid.filter(p=>p.method==="bizum");
   const groups = {};
   bizum.forEach(p=>{ (groups[p.to] = groups[p.to] || []).push(p); });
-  const P = +S.price || 0;
   let handedTotal = 0, toHand = 0, bizumCollector = 0;
   Object.entries(groups).forEach(([to,list])=>{
     const amt = list.length*P;
-    if(to===S.collector){ bizumCollector += amt; }
+    if(S.collector && to===S.collector){ bizumCollector += amt; }
     else { const h = Math.min(S.handed[to]||0, amt); handedTotal += h; toHand += amt - h; }
   });
-  return {att,paid,pend,cash,card,bizum,groups,P,
-          total:att.length*P, collected:paid.length*P, left:pend.length*P,
+  const total = S.priceMode==="total" ? (+S.totalCost||0) : att.length*P;
+  return {att,paid,pend,cash,card,bizum,groups,P,total,
+          collected:paid.length*P, left:Math.max(0,total-paid.length*P),
           cashTotal:cash.length*P, cardTotal:card.length*P, bizumTotal:bizum.length*P,
-          handedTotal,toHand,bizumCollector,
-          box: cash.length*P + handedTotal};
+          handedTotal,toHand,bizumCollector, box:cash.length*P + handedTotal};
 }
 
+/* ---------- Tema y cabecera ---------- */
+let fxTimer = null;
+function applyTheme(){
+  const t = THEMES[S.event.theme] || THEMES.elegante;
+  const r = document.documentElement.style;
+  Object.entries(t.v).forEach(([k,v])=>r.setProperty("--"+k, v));
+  $("#metaTheme").setAttribute("content", t.v.bar);
+  $("#garland").textContent = t.garland;
+  clearInterval(fxTimer);
+  $$(".fxp").forEach(n=>n.remove());
+  if(S.event.anim){
+    fxTimer = setInterval(()=>{
+      if(document.hidden) return;
+      const f = document.createElement("span");
+      f.className = "fxp";
+      f.textContent = t.fx[Math.floor(Math.random()*t.fx.length)];
+      f.style.left = Math.random()*100 + "vw";
+      f.style.fontSize = (10 + Math.random()*14) + "px";
+      f.style.animationDuration = (7 + Math.random()*8) + "s";
+      document.body.appendChild(f);
+      setTimeout(()=>f.remove(), 16000);
+    }, t.rate);
+  }
+}
+function niceDate(d){
+  if(!d) return "";
+  try{ const s = new Date(d+"T12:00").toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"}); return s.charAt(0).toUpperCase()+s.slice(1); }
+  catch(e){ return d; }
+}
+function renderHeader(){
+  const E = S.event;
+  $("#evTitle").textContent = E.title || "Mi evento";
+  $("#evSub").textContent = E.subtitle || "";
+  document.title = (E.title || "Reparto de evento");
+  $("#hero").classList.toggle("hidden", !E.image);
+  if(E.image){ $("#hero").src = E.image; $("#zoomImg").src = E.image; }
+  const bits = [];
+  if(E.date) bits.push("📅 " + niceDate(E.date));
+  if(E.time) bits.push("🕒 " + E.time + " h");
+  if(E.place) bits.push("📍 " + E.place);
+  $("#evInfo").textContent = bits.join(" · ");
+  $("#evInfo").classList.toggle("hidden", !bits.length);
+  const items = (E.menu||"").split(/\n/).map(s=>s.trim()).filter(Boolean);
+  $("#evMenu").classList.toggle("hidden", !items.length && !E.extras.trim());
+  $("#evMenuBody").innerHTML = (items.length ? "<ul>"+items.map(i=>"<li>"+esc(i)+"</li>").join("")+"</ul>" : "")
+    + (E.extras.trim() ? `<div class="extras">${esc(E.extras).replace(/\n/g,"<br>")}</div>` : "");
+}
+
+/* ---------- Lista ---------- */
+const PALETTE = ["#c0392b","#1f7a4d","#b8860b","#8e44ad","#d35400","#16a085","#2c6fbb","#a8326b"];
+function color(n){ let h=0; for(const ch of n) h=(h*31+ch.charCodeAt(0))>>>0; return PALETTE[h%PALETTE.length]; }
+function initials(n){ return esc(n.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase()); }
 function badge(p){
   if(p.status==="absent") return "No viene";
   if(p.status!=="paid") return "Pendiente";
@@ -281,20 +467,26 @@ function badge(p){
   if(p.method==="card") return "💳 Tarjeta" + (t?" · "+t:"");
   return "📱 Bizum → " + esc(p.to);
 }
-
 function renderStats(c){
   $("#sPaid").textContent = c.paid.length + "/" + c.att.length;
   $("#sIn").textContent = fmt(c.collected);
   $("#sLeft").textContent = fmt(c.left);
   $("#sBar").style.width = c.att.length ? (c.paid.length/c.att.length*100)+"%" : "0";
 }
-
 function renderList(){
-  const q = norm($("#q").value.trim());
-  const items = S.people.map((p,i)=>({p,i})).filter(({p})=>
-    (!q || norm(p.name).includes(q)) &&
-    (filter==="all" || p.status===filter));
-  $("#list").innerHTML = items.length ? items.map(({p,i})=>
+  const has = S.people.length > 0;
+  $("#listTools").classList.toggle("hidden", !has);
+  if(!has){
+    $("#party").innerHTML = "";
+    $("#list").innerHTML = `<div class="empty-card"><div class="big">👥</div>
+      <b>Todavía no hay nadie en la lista</b>
+      <p>Añade personas una a una aquí abajo, o pega la lista entera desde WhatsApp.</p>
+      <div class="actions"><button class="btn" id="goPaste">Pegar una lista</button><button class="btn line" id="goCustom">🎨 Personalizar evento</button></div></div>`;
+    return;
+  }
+  const q = norm($("#q").value);
+  const items = S.people.filter(p=>(!q || norm(p.name).includes(q)) && (filter==="all" || p.status===filter));
+  $("#list").innerHTML = items.length ? items.map(p=>
     `<div class="row ${p.status} ${p.status==="paid"?"m-"+p.method:""}" data-id="${p.id}" role="button">
        <span class="av" style="background:${color(p.name)}">${initials(p.name)}</span>
        <span class="nm">${esc(p.name)}${p.note?' <small style="font-weight:400;color:#7a6a60">📝</small>':''}</span>
@@ -302,44 +494,19 @@ function renderList(){
        <button class="del" data-del="${p.id}" title="Eliminar" aria-label="Eliminar a ${esc(p.name)}">🗑</button></div>`).join("")
     : `<div class="empty">No hay nadie en esta vista.</div>`;
   const c = calc();
-  $("#party").innerHTML = (c.att.length && !c.pend.length) ? `<div class="party">🥂 ¡Todos han pagado! ¡Feliz Navidad! 🎉</div>` : "";
+  $("#party").innerHTML = (c.att.length && !c.pend.length) ? `<div class="party">🥂 ¡Todos han pagado! ¡A disfrutar! 🎉</div>` : "";
 }
-const PALETTE = ["#c0392b","#1f7a4d","#b8860b","#8e44ad","#d35400","#16a085","#2c6fbb","#a8326b"];
-function color(n){ let h=0; for(const ch of n) h=(h*31+ch.charCodeAt(0))>>>0; return PALETTE[h%PALETTE.length]; }
-function initials(n){ return esc(n.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase()); }
-function deletePerson(id){
-  const p = S.people.find(x=>x.id===id); if(!p) return false;
-  if(!confirm("¿Eliminar a " + p.name + " de la lista?" + (p.status==="paid" ? "\n\nOjo: ya figura como pagado." : ""))) return false;
-  S.people = S.people.filter(x=>x.id!==id);
-  save(); render(); toast("🗑 " + p.name + " eliminado/a");
-  return true;
-}
-function confetti(){
-  const cols=["#e63946","#ffd166","#06d6a0","#fff","#d9b45a","#118ab2"];
-  for(let i=0;i<40;i++){
-    const d=document.createElement("i"); d.className="conf";
-    d.style.left=(window.innerWidth/2)+"px"; d.style.top=(window.innerHeight*0.55)+"px";
-    d.style.background=cols[i%cols.length];
-    d.style.setProperty("--x",(Math.random()*500-250)+"px"); d.style.setProperty("--y",(Math.random()*-500-50)+"px");
-    document.body.appendChild(d); setTimeout(()=>d.remove(),1500);
-  }
-}
-function snow(){
-  const f=document.createElement("span"); f.className="snow"; f.textContent=Math.random()<.5?"❄":"•";
-  f.style.left=Math.random()*100+"vw"; f.style.fontSize=(8+Math.random()*12)+"px";
-  f.style.animationDuration=(7+Math.random()*8)+"s";
-  document.body.appendChild(f); setTimeout(()=>f.remove(),16000);
-}
-setInterval(snow, 450);
 
+/* ---------- Resumen ---------- */
 function namesOf(list){ return list.length ? list.map(p=>esc(p.name)+(p.note?` <i style="color:#7a6a60">(${esc(p.note)})</i>`:"")).join(", ") : "<i>Nadie</i>"; }
-
 function renderSum(c){
+  if(!S.people.length){ $("#tab-sum").innerHTML = `<div class="empty-card"><div class="big">📊</div><b>Sin datos todavía</b><p>Añade personas para ver el resumen.</p></div>`; return; }
+  const who = S.collector || "quien recoge";
   let bizHtml = "";
   const entries = Object.entries(c.groups).sort((a,b)=>a[0].localeCompare(b[0]));
   entries.forEach(([to,list])=>{
     const amt = list.length*c.P;
-    if(to===S.collector){
+    if(S.collector && to===S.collector){
       bizHtml += `<div class="sub-card"><div class="top"><span>${esc(to)} (recoge)</span><span>${fmt(amt)}</span></div>
         <div class="names">De: ${namesOf(list)}</div>
         <div class="st">Lo recibe quien recoge: lo pone en efectivo de su bolsillo.</div></div>`;
@@ -347,7 +514,7 @@ function renderSum(c){
       const h = Math.min(S.handed[to]||0, amt), pendH = amt - h;
       bizHtml += `<div class="sub-card"><div class="top"><span>${esc(to)}</span><span>${fmt(amt)}</span></div>
         <div class="names">De: ${namesOf(list)}</div>
-        <div class="st">${pendH>0
+        <div class="st">${pendH>0.004
           ? `<span class="warn">Debe entregar ${fmt(pendH)} en efectivo</span>${h?` · ya entregó ${fmt(h)}`:""}
              <div class="actions"><button class="small-btn" data-hand="${esc(to)}">✔ Ha entregado ${fmt(pendH)}</button></div>`
           : `<span class="ok">✔ Efectivo entregado (${fmt(h)})</span>
@@ -355,82 +522,97 @@ function renderSum(c){
         </div></div>`;
     }
   });
-
-  const restCash = c.total - c.cardTotal;
+  const restCash = Math.max(0, c.total - c.cardTotal);
+  const modeTxt = S.priceMode==="total" ? `${fmt(S.totalCost)} entre ${c.att.length} = ${fmt(c.P)} c/u` : `${c.att.length} × ${fmt(c.P)}`;
   $("#tab-sum").innerHTML = `
     <div class="card big">
       <h3>Situación general</h3>
-      <div class="line"><span>Asistentes</span><b>${c.att.length} × ${fmt(c.P)}</b></div>
-      <div class="line"><span>Total de la comida</span><b>${fmt(c.total)}</b></div>
+      <div class="line"><span>Asistentes</span><b>${modeTxt}</b></div>
+      <div class="line"><span>Total del evento</span><b>${fmt(c.total)}</b></div>
       <div class="line"><span>Pagado</span><b class="ok">${fmt(c.collected)} (${c.paid.length})</b></div>
-      <div class="line"><span>Falta por cobrar</span><b class="${c.left?"warn":"ok"}">${fmt(c.left)} (${c.pend.length})</b></div>
+      <div class="line"><span>Falta por cobrar</span><b class="${c.left>0.004?"warn":"ok"}">${fmt(c.left)} (${c.pend.length})</b></div>
+      ${S.priceMode==="total" && c.att.length && Math.abs(c.P*c.att.length - c.total)>0.004 ? `<div class="hint">Por el redondeo, entre todos pagarán ${fmt(c.P*c.att.length)} (diferencia de céntimos).</div>`:""}
     </div>
-
     <div class="card">
       <h3><span>💶 Efectivo directo</span><span class="amt">${fmt(c.cashTotal)}</span></h3>
       <div class="names">${c.cash.length} persona(s): ${namesOf(c.cash)}</div>
     </div>
-
     <div class="card">
       <h3><span>📱 Bizum</span><span class="amt">${fmt(c.bizumTotal)}</span></h3>
       ${entries.length ? bizHtml : `<div class="names"><i>Nadie ha pagado por Bizum.</i></div>`}
     </div>
-
     <div class="card">
-      <h3><span>💳 Tarjeta en el restaurante</span><span class="amt">${fmt(c.cardTotal)}</span></h3>
+      <h3><span>💳 Tarjeta en el establecimiento</span><span class="amt">${fmt(c.cardTotal)}</span></h3>
       <div class="names">${c.card.length} persona(s): ${namesOf(c.card)}</div>
     </div>
-
     <div class="card big">
-      <h3>Caja de ${esc(S.collector)}</h3>
+      <h3>Caja de ${esc(who)}</h3>
       <div class="line"><span>Efectivo directo</span><b>${fmt(c.cashTotal)}</b></div>
       <div class="line"><span>Efectivo entregado por Bizum</span><b>${fmt(c.handedTotal)}</b></div>
       <div class="line"><span><b>Debería haber en la caja</b></span><b>${fmt(c.box)}</b></div>
-      <div class="line"><span>Pendiente de entregar (Bizum)</span><b class="${c.toHand?"warn":""}">${fmt(c.toHand)}</b></div>
+      <div class="line"><span>Pendiente de entregar (Bizum)</span><b class="${c.toHand>0.004?"warn":""}">${fmt(c.toHand)}</b></div>
       ${c.bizumCollector?`<div class="line"><span>Bizum recibido por ${esc(S.collector)}</span><b>${fmt(c.bizumCollector)}</b></div>`:""}
     </div>
-
     <div class="card big">
-      <h3>Pago al restaurante</h3>
+      <h3>Pago al establecimiento</h3>
       <div class="line"><span>Total a pagar</span><b>${fmt(c.total)}</b></div>
       <div class="line"><span>Ya pagado con tarjeta</span><b>− ${fmt(c.cardTotal)}</b></div>
       <div class="line"><span><b>A entregar en efectivo</b></span><b>${fmt(restCash)}</b></div>
-      <div class="hint">Las copas (5,50 €) no están incluidas: las paga cada uno aparte.</div>
+      ${S.event.extras.trim()?`<div class="hint">${esc(S.event.extras)}</div>`:""}
     </div>
-
     <div class="card">
       <h3><span>⏳ Pendientes</span><span class="amt">${c.pend.length}</span></h3>
       <div class="names">${namesOf(c.pend)}</div>
     </div>
-
-    <div class="actions"><button class="btn" id="copySum2">Copiar resumen</button><button class="btn" id="waSum2">WhatsApp</button></div>
-  `;
+    <div class="actions"><button class="btn" data-act="copy">Copiar resumen</button><button class="btn" data-act="wa">WhatsApp</button></div>`;
 }
-
 function summaryText(){
-  const c = calc();
-  const L = [];
-  L.push("🎄 Comida de Navidad · Popina");
+  const c = calc(), E = S.event, L = [];
+  const t = THEMES[E.theme] || THEMES.elegante;
+  L.push(`${t.e} ${E.title || "Evento"}` + (E.date ? ` · ${niceDate(E.date)}` : ""));
   L.push(`Pagados: ${c.paid.length}/${c.att.length} · Recaudado: ${fmt(c.collected)} · Falta: ${fmt(c.left)}`);
   L.push("");
   L.push(`💶 Efectivo (${fmt(c.cashTotal)}): ${c.cash.map(p=>p.name).join(", ")||"-"}`);
   Object.entries(c.groups).forEach(([to,list])=>{
-    const amt = list.length*c.P;
-    let st = "";
-    if(to!==S.collector){ const h=Math.min(S.handed[to]||0,amt); st = amt-h>0 ? ` · debe entregar ${fmt(amt-h)}` : " · entregado"; }
+    const amt = list.length*c.P; let st = "";
+    if(to!==S.collector){ const h=Math.min(S.handed[to]||0,amt); st = amt-h>0.004 ? ` · debe entregar ${fmt(amt-h)}` : " · entregado"; }
     L.push(`📱 Bizum a ${to} (${fmt(amt)}): ${list.map(p=>p.name).join(", ")}${st}`);
   });
   L.push(`💳 Tarjeta (${fmt(c.cardTotal)}): ${c.card.map(p=>p.name).join(", ")||"-"}`);
   L.push("");
-  L.push(`Caja de ${S.collector}: ${fmt(c.box)}` + (c.toHand?` (+${fmt(c.toHand)} por entregar)`:""));
-  L.push(`Al restaurante en efectivo: ${fmt(c.total - c.cardTotal)}`);
+  L.push(`Caja de ${S.collector||"quien recoge"}: ${fmt(c.box)}` + (c.toHand>0.004?` (+${fmt(c.toHand)} por entregar)`:""));
+  L.push(`Al establecimiento en efectivo: ${fmt(Math.max(0,c.total - c.cardTotal))}`);
   if(c.pend.length) L.push(`⏳ Pendientes: ${c.pend.map(p=>p.name).join(", ")}`);
   return L.join("\n");
 }
 
-function renderCfg(){
-  $("#price").value = S.price;
-  $("#collector").innerHTML = S.people.map(p=>`<option ${p.name===S.collector?"selected":""}>${esc(p.name)}</option>`).join("");
+/* ---------- Pestaña Evento ---------- */
+function renderEvento(){
+  const E = S.event;
+  $("#fTitle").value = E.title; $("#fSub").value = E.subtitle; $("#fDate").value = E.date; $("#fTime").value = E.time;
+  $("#fPlace").value = E.place; $("#fMenu").value = E.menu; $("#fExtras").value = E.extras; $("#fAnim").checked = !!E.anim;
+  $("#fMode").value = S.priceMode; $("#fPrice").value = S.price || ""; $("#fTotal").value = S.totalCost || "";
+  $("#fImgPrev").classList.toggle("hidden", !E.image); if(E.image) $("#fImgPrev").src = E.image;
+  $("#fImgDel").classList.toggle("hidden", !E.image);
+  $("#themes").innerHTML = Object.entries(THEMES).map(([k,t])=>
+    `<div class="theme ${k===E.theme?"on":""}" data-theme="${k}" style="background:linear-gradient(160deg,${t.v.bg1},${t.v.bg3});color:${t.v.accent2}">
+       <span class="e">${t.e}</span>${t.name}</div>`).join("");
+  renderPriceBox();
+  renderCollector();
+  $("#peopleCount").textContent = S.people.length ? S.people.length + " en la lista" : "";
+}
+function renderPriceBox(){
+  $("#boxFixed").classList.toggle("hidden", S.priceMode!=="fixed");
+  $("#boxTotal").classList.toggle("hidden", S.priceMode!=="total");
+  const c = calc();
+  $("#priceHint").textContent = S.priceMode==="total"
+    ? (c.att.length ? `Sale a ${fmt(c.P)} por persona (${c.att.length} asistentes). Se recalcula si alguien se cae.` : "Añade personas para calcular lo que paga cada uno.")
+    : (c.att.length ? `Total: ${fmt(c.total)} (${c.att.length} asistentes).` : "");
+}
+function renderCollector(){
+  const names = S.people.map(p=>p.name);
+  if(S.collector && !names.includes(S.collector)) names.unshift(S.collector);
+  $("#fCollector").innerHTML = `<option value="">(Sin indicar)</option>` + names.map(n=>`<option ${n===S.collector?"selected":""}>${esc(n)}</option>`).join("");
 }
 
 function render(){
@@ -438,18 +620,69 @@ function render(){
   renderStats(c);
   if(tab==="list") renderList();
   if(tab==="sum") renderSum(c);
-  if(tab==="cfg") renderCfg();
+  if(tab==="ev") renderEvento();
+}
+function goTab(t){
+  tab = t;
+  $$(".tabs button").forEach(x=>x.classList.toggle("on", x.dataset.tab===t));
+  ["list","sum","ev"].forEach(k=>$("#tab-"+k).classList.toggle("hidden", k!==t));
+  render();
 }
 
-/* ---------- Sheet ---------- */
+/* ---------- Personas ---------- */
+function cleanName(s){
+  return String(s)
+    .replace(/[\u200B-\u200D\u2060\uFEFF\u00A0]/g," ")
+    .replace(/^\s*\d+\s*[.\-–—)\]:ºª]*\s*[-–—.]*\s*/,"")
+    .replace(/^[\s•·*\-–—>]+/,"")
+    .replace(/^["']+|["']+$/g,"")
+    .replace(/\s+/g," ").trim();
+}
+function addNames(list){
+  const have = new Set(S.people.map(p=>norm(p.name)));
+  let added = 0, dup = 0;
+  list.map(cleanName).filter(Boolean).forEach(n=>{
+    if(/^(nombre|name|nombres|persona)$/i.test(n)) return;
+    const k = norm(n);
+    if(have.has(k)){ dup++; return; }
+    have.add(k);
+    S.people.push({id:S.nextId++, name:n, status:"pending"});
+    added++;
+  });
+  save(); render();
+  toast(`👥 ${added} añadida(s)` + (dup ? ` · ${dup} repetida(s) omitida(s)` : ""));
+  return added;
+}
+function parsePasted(txt){
+  const lines = txt.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+  if(lines.length===1 && /[,;]/.test(lines[0])) return lines[0].split(/[,;]/);
+  return lines;
+}
+function parseCSV(txt){
+  return txt.split(/\r?\n/).filter(l=>l.trim()).map(l=>{
+    const m = l.match(/^\s*"((?:[^"]|"")*)"/);
+    if(m) return m[1].replace(/""/g,'"');
+    return l.split(/[;,\t]/)[0];
+  });
+}
+function deletePerson(id){
+  const p = S.people.find(x=>x.id===id); if(!p) return false;
+  if(!confirm("¿Eliminar a " + p.name + " de la lista?" + (p.status==="paid" ? "\n\nOjo: ya figura como pagado." : ""))) return false;
+  S.people = S.people.filter(x=>x.id!==id);
+  save(); render(); toast("🗑 " + p.name + " eliminado/a");
+  return true;
+}
+
+/* ---------- Hoja de pago ---------- */
 function openSheet(id){
   cur = S.people.find(p=>p.id===id); if(!cur) return;
   selM = cur.status==="paid" ? cur.method : null;
+  const c = calc();
   $("#shName").textContent = cur.name;
-  $("#shMeta").textContent = cur.status==="paid" ? "Pagado a las " + hhmm(cur.at) : (cur.status==="absent" ? "Marcado como que no viene" : "Pendiente de pago · " + fmt(+S.price||0));
+  $("#shMeta").textContent = cur.status==="paid" ? "Pagado a las " + hhmm(cur.at) : (cur.status==="absent" ? "Marcado como que no viene" : "Pendiente de pago · " + fmt(c.P));
   $("#shNote").value = cur.note || "";
   const others = S.people.filter(p=>p.id!==cur.id && p.status!=="absent").map(p=>p.name);
-  const opts = [S.collector, ...others.filter(n=>n!==S.collector)].filter(n=>n!==cur.name);
+  const opts = (S.collector ? [S.collector, ...others.filter(n=>n!==S.collector)] : others).filter(n=>n!==cur.name);
   $("#bizumTo").innerHTML = opts.map(n=>`<option ${cur.to===n?"selected":""}>${esc(n)}</option>`).join("");
   $("#shUndo").classList.toggle("hidden", cur.status==="pending");
   $("#shUndo").textContent = cur.status==="absent" ? "Sí viene" : "Deshacer pago";
@@ -458,19 +691,20 @@ function openSheet(id){
   updMethods();
   $("#veil").classList.add("on"); $("#sheet").classList.add("on");
 }
-function closeSheet(){ $("#veil").classList.remove("on"); $("#sheet").classList.remove("on"); cur=null; }
+function closeSheet(){ $("#veil").classList.remove("on"); $("#sheet").classList.remove("on"); cur = null; }
 function updMethods(){
   $$("#methods button").forEach(b=>b.classList.toggle("on", b.dataset.m===selM));
   $("#bizumBox").classList.toggle("hidden", selM!=="bizum");
   $("#cardHint").classList.toggle("hidden", selM!=="card");
-  $("#shOk").disabled = !selM; $("#shOk").style.opacity = selM ? 1 : .5;
+  const ok = selM && !(selM==="bizum" && !$("#bizumTo").value);
+  $("#shOk").disabled = !ok; $("#shOk").style.opacity = ok ? 1 : .5;
 }
 $("#methods").addEventListener("click", e=>{ const b=e.target.closest("button"); if(!b) return; selM=b.dataset.m; updMethods(); });
 $("#veil").addEventListener("click", closeSheet);
 $("#shOk").addEventListener("click", ()=>{
   if(!cur || !selM) return;
   const wasPaid = cur.status==="paid";
-  cur.status="paid"; cur.method=selM;
+  cur.status = "paid"; cur.method = selM;
   cur.to = selM==="bizum" ? $("#bizumTo").value : undefined;
   cur.note = $("#shNote").value.trim() || undefined;
   if(!wasPaid) cur.at = Date.now();
@@ -479,84 +713,182 @@ $("#shOk").addEventListener("click", ()=>{
 });
 $("#shUndo").addEventListener("click", ()=>{
   if(!cur) return;
-  cur.status="pending"; delete cur.method; delete cur.to; delete cur.at;
+  cur.status = "pending"; delete cur.method; delete cur.to; delete cur.at;
   save(); closeSheet(); render(); toast("Deshecho");
 });
 $("#shAbsent").addEventListener("click", ()=>{
   if(!cur) return;
-  cur.status="absent"; delete cur.method; delete cur.to; delete cur.at;
-  save(); closeSheet(); render(); toast(cur ? "" : "Marcado: no viene");
+  cur.status = "absent"; delete cur.method; delete cur.to; delete cur.at;
+  save(); closeSheet(); render(); toast("Marcado: no viene");
 });
-$("#shDel").addEventListener("click", ()=>{
+$("#shRename").addEventListener("click", ()=>{
   if(!cur) return;
-  if(deletePerson(cur.id)) closeSheet();
+  const n = prompt("Nuevo nombre:", cur.name); if(n===null) return;
+  const nn = cleanName(n); if(!nn) return;
+  const old = cur.name;
+  if(S.people.some(p=>p.id!==cur.id && norm(p.name)===norm(nn))){ toast("Ya hay alguien con ese nombre"); return; }
+  cur.name = nn;
+  S.people.forEach(p=>{ if(p.to===old) p.to = nn; });
+  if(S.handed[old]!=null){ S.handed[nn] = S.handed[old]; delete S.handed[old]; }
+  if(S.collector===old) S.collector = nn;
+  save(); $("#shName").textContent = nn; render();
 });
+$("#shDel").addEventListener("click", ()=>{ if(cur && deletePerson(cur.id)) closeSheet(); });
 
-/* ---------- Eventos ---------- */
+/* ---------- Eventos de la interfaz ---------- */
 $("#list").addEventListener("click", e=>{
-  const d=e.target.closest("[data-del]"); if(d){ e.stopPropagation(); deletePerson(+d.dataset.del); return; }
-  const r=e.target.closest(".row"); if(r) openSheet(+r.dataset.id);
+  if(e.target.id==="goPaste"){ goTab("ev"); setTimeout(()=>{ $("#fList").scrollIntoView({behavior:"smooth",block:"center"}); $("#fList").focus(); },50); return; }
+  if(e.target.id==="goCustom"){ goTab("ev"); return; }
+  const d = e.target.closest("[data-del]"); if(d){ e.stopPropagation(); deletePerson(+d.dataset.del); return; }
+  const r = e.target.closest(".row"); if(r) openSheet(+r.dataset.id);
 });
-$("#hero").addEventListener("click", ()=>$("#zoom").classList.add("on"));
-$("#zoom").addEventListener("click", ()=>$("#zoom").classList.remove("on"));
 $("#q").addEventListener("input", renderList);
 $("#chips").addEventListener("click", e=>{
-  const b=e.target.closest("button"); if(!b) return;
-  filter=b.dataset.f; $$("#chips button").forEach(x=>x.classList.toggle("on",x===b)); renderList();
+  const b = e.target.closest("button"); if(!b) return;
+  filter = b.dataset.f; $$("#chips button").forEach(x=>x.classList.toggle("on", x===b)); renderList();
 });
-$$(".tabs button").forEach(b=>b.addEventListener("click", ()=>{
-  tab=b.dataset.tab; $$(".tabs button").forEach(x=>x.classList.toggle("on",x===b));
-  ["list","sum","cfg"].forEach(t=>$("#tab-"+t).classList.toggle("hidden", t!==tab));
-  render(); window.scrollTo({top:0});
-}));
-function addPerson(){
-  const n=$("#newName").value.trim(); if(!n) return;
-  S.people.push({id:S.nextId++, name:n, status:"pending"}); $("#newName").value="";
-  save(); render(); toast("Añadido: " + n);
-}
-$("#addBtn").addEventListener("click", addPerson);
-$("#newName").addEventListener("keydown", e=>{ if(e.key==="Enter") addPerson(); });
+$$(".tabs button").forEach(b=>b.addEventListener("click", ()=>{ goTab(b.dataset.tab); }));
+$("#customBtn").addEventListener("click", ()=>{ goTab("ev"); $(".stats").scrollIntoView({behavior:"smooth"}); });
+$("#hero").addEventListener("click", ()=>$("#zoom").classList.add("on"));
+$("#zoom").addEventListener("click", ()=>$("#zoom").classList.remove("on"));
+
+function addOne(){ const n = $("#newName").value; if(!cleanName(n)) return; addNames([n]); $("#newName").value = ""; }
+$("#addBtn").addEventListener("click", addOne);
+$("#newName").addEventListener("keydown", e=>{ if(e.key==="Enter") addOne(); });
 
 $("#tab-sum").addEventListener("click", e=>{
-  const h=e.target.closest("[data-hand]"), u=e.target.closest("[data-unhand]");
-  if(h){ const to=h.dataset.hand; const c=calc(); S.handed[to]=(c.groups[to]||[]).length*c.P; save(); render(); toast("✔ " + to + " ha entregado el efectivo"); }
+  const h = e.target.closest("[data-hand]"), u = e.target.closest("[data-unhand]");
+  if(h){ const to = h.dataset.hand; const c = calc(); S.handed[to] = (c.groups[to]||[]).length*c.P; save(); render(); toast("✔ " + to + " ha entregado el efectivo"); }
   if(u){ delete S.handed[u.dataset.unhand]; save(); render(); }
-  if(e.target.id==="copySum2") copySummary();
-  if(e.target.id==="waSum2") waSummary();
+  const a = e.target.closest("[data-act]");
+  if(a && a.dataset.act==="copy") copySummary();
+  if(a && a.dataset.act==="wa") waSummary();
 });
 
-$("#price").addEventListener("change", e=>{ const v=parseFloat(String(e.target.value).replace(",", ".")); if(!isNaN(v)&&v>=0){ S.price=v; save(); render(); } });
-$("#collector").addEventListener("change", e=>{ S.collector=e.target.value; save(); render(); });
+/* Evento: campos */
+[["fTitle","title"],["fSub","subtitle"],["fDate","date"],["fTime","time"],["fPlace","place"],["fMenu","menu"],["fExtras","extras"]]
+  .forEach(([id,k])=>$("#"+id).addEventListener("input", e=>{ S.event[k] = e.target.value; save(); renderHeader(); }));
+$("#fAnim").addEventListener("change", e=>{ S.event.anim = e.target.checked; save(); applyTheme(); });
+$("#themes").addEventListener("click", e=>{
+  const t = e.target.closest("[data-theme]"); if(!t) return;
+  S.event.theme = t.dataset.theme; save(); applyTheme(); renderEvento(); toast(THEMES[S.event.theme].e + " Tema " + THEMES[S.event.theme].name);
+});
+$("#fMode").addEventListener("change", e=>{ S.priceMode = e.target.value; save(); render(); });
+function num(v){ const n = parseFloat(String(v).replace(",", ".")); return isNaN(n)||n<0 ? 0 : n; }
+$("#fPrice").addEventListener("input", e=>{ S.price = num(e.target.value); save(); renderStats(calc()); renderPriceBox(); });
+$("#fTotal").addEventListener("input", e=>{ S.totalCost = num(e.target.value); save(); renderStats(calc()); renderPriceBox(); });
+$("#fCollector").addEventListener("change", e=>{ S.collector = e.target.value; save(); });
 
+/* Imagen */
+$("#fImgBtn").addEventListener("click", ()=>$("#fImg").click());
+$("#fImg").addEventListener("change", e=>{
+  const f = e.target.files[0]; if(!f) return;
+  const url = URL.createObjectURL(f), img = new Image();
+  img.onload = ()=>{
+    const max = 1000, k = Math.min(1, max/Math.max(img.width, img.height));
+    const c = document.createElement("canvas");
+    c.width = Math.round(img.width*k); c.height = Math.round(img.height*k);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    const prev = S.event.image;
+    S.event.image = c.toDataURL("image/jpeg", .8);
+    URL.revokeObjectURL(url);
+    if(save()){ renderHeader(); renderEvento(); toast("🖼️ Imagen actualizada"); } else { S.event.image = prev; }
+  };
+  img.onerror = ()=>toast("No se ha podido leer la imagen");
+  img.src = url; e.target.value = "";
+});
+$("#fImgDel").addEventListener("click", ()=>{ S.event.image = ""; save(); renderHeader(); renderEvento(); });
+
+/* Personas: lista, CSV */
+$("#fListAdd").addEventListener("click", ()=>{
+  const t = $("#fList").value; if(!t.trim()) return;
+  if(addNames(parsePasted(t)) >= 0) $("#fList").value = "";
+});
+$("#fCsvBtn").addEventListener("click", ()=>$("#fCsv").click());
+$("#fCsv").addEventListener("change", e=>{
+  const f = e.target.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = ()=>addNames(parseCSV(String(r.result)));
+  r.readAsText(f); e.target.value = "";
+});
+$("#fCsvExp").addEventListener("click", ()=>{
+  const c = calc();
+  const label = {cash:"Efectivo",bizum:"Bizum",card:"Tarjeta"};
+  const st = {pending:"Pendiente",paid:"Pagado",absent:"No viene"};
+  const rows = [["Nombre","Estado","Forma de pago","Bizum a","Hora","Importe","Nota"]]
+    .concat(S.people.map(p=>[p.name, st[p.status], p.status==="paid"?label[p.method]:"", p.to||"", hhmm(p.at), p.status==="paid"?String(c.P).replace(".",","):"", p.note||""]));
+  const csv = "\uFEFF" + rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(";")).join("\r\n");
+  download(new Blob([csv],{type:"text/csv"}), fileBase() + ".csv");
+});
+$("#fClearPeople").addEventListener("click", ()=>{
+  if(!S.people.length) return;
+  if(!confirm("Se borrarán las " + S.people.length + " personas de la lista y sus pagos. ¿Seguro?")) return;
+  S.people = []; S.handed = {}; S.collector = ""; save(); render(); toast("Lista vaciada");
+});
+
+/* Compartir, guardar, reiniciar */
+function fileBase(){ return (norm(S.event.title||"evento").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"") || "evento") + (S.event.date ? "-" + S.event.date : ""); }
+function download(blob, name){ const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 500); }
 function copySummary(){
-  const t=summaryText();
+  const t = summaryText();
   (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject())
-    .then(()=>toast("Resumen copiado")).catch(()=>{ prompt("Copia el resumen:", t); });
+    .then(()=>toast("📋 Resumen copiado")).catch(()=>{ prompt("Copia el resumen:", t); });
 }
 function waSummary(){ window.open("https://wa.me/?text=" + encodeURIComponent(summaryText()), "_blank"); }
 $("#copySum").addEventListener("click", copySummary);
 $("#waSum").addEventListener("click", waSummary);
-
-$("#exportBtn").addEventListener("click", ()=>{
-  const blob=new Blob([JSON.stringify(S,null,2)],{type:"application/json"});
-  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="comida-navidad-datos.json"; a.click();
-});
+$("#exportBtn").addEventListener("click", ()=>download(new Blob([JSON.stringify(S)],{type:"application/json"}), fileBase() + ".json"));
 $("#importBtn").addEventListener("click", ()=>$("#fileIn").click());
 $("#fileIn").addEventListener("change", e=>{
-  const f=e.target.files[0]; if(!f) return;
-  const r=new FileReader();
-  r.onload=()=>{ try{ const d=JSON.parse(r.result); if(!Array.isArray(d.people)) throw 0; S=d; save(); render(); toast("Datos importados"); }catch(err){ toast("Archivo no válido"); } };
-  r.readAsText(f); e.target.value="";
+  const f = e.target.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = ()=>{
+    try{
+      const d = JSON.parse(r.result); if(!Array.isArray(d.people)) throw 0;
+      if(S.people.length && !confirm("Se sustituirá el evento actual por el del archivo. ¿Continuar?")) return;
+      S = normalize(d); save(); applyTheme(); renderHeader(); render(); toast("📂 Evento cargado");
+    }catch(err){ toast("Archivo no válido"); }
+  };
+  r.readAsText(f); e.target.value = "";
 });
-$("#resetBtn").addEventListener("click", ()=>{
-  if(!confirm("Se borrarán todos los pagos y se volverá a la lista inicial. ¿Seguro?")) return;
-  S=fresh(); save(); render(); toast("Reiniciado");
+$("#resetPay").addEventListener("click", ()=>{
+  if(!confirm("Se borrarán todos los pagos (las personas siguen en la lista como pendientes). ¿Seguro?")) return;
+  S.people.forEach(p=>{ p.status = "pending"; delete p.method; delete p.to; delete p.at; delete p.note; });
+  S.handed = {}; save(); render(); toast("Pagos borrados");
+});
+$("#resetAll").addEventListener("click", ()=>{
+  if(!confirm("Se borrará TODO: datos del evento, imagen, personas y pagos. ¿Seguro?")) return;
+  S = blank(); save(); applyTheme(); renderHeader(); render(); toast("Evento nuevo en blanco");
 });
 
+/* Efectos */
 let tt;
-function toast(m){ if(!m) return; const t=$("#toast"); t.textContent=m; t.classList.add("on"); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove("on"),1800); }
+function toast(m){ if(!m) return; const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(()=>t.classList.remove("on"), 2000); }
+function confetti(){
+  if(!S.event.anim) return;
+  const cols = (THEMES[S.event.theme]||THEMES.elegante).conf;
+  for(let i=0;i<40;i++){
+    const d = document.createElement("i"); d.className = "conf";
+    d.style.left = (window.innerWidth/2)+"px"; d.style.top = (window.innerHeight*0.55)+"px";
+    d.style.background = cols[i%cols.length];
+    d.style.setProperty("--x",(Math.random()*500-250)+"px"); d.style.setProperty("--y",(Math.random()*-500-50)+"px");
+    document.body.appendChild(d); setTimeout(()=>d.remove(),1500);
+  }
+}
 
-render();
+/* App instalable */
+let deferredPrompt = null;
+window.addEventListener("beforeinstallprompt", e=>{ e.preventDefault(); deferredPrompt = e; $("#installBtn").classList.remove("hidden"); });
+$("#installBtn").addEventListener("click", async ()=>{
+  if(!deferredPrompt) return;
+  deferredPrompt.prompt(); try{ await deferredPrompt.userChoice; }catch(e){}
+  deferredPrompt = null; $("#installBtn").classList.add("hidden");
+});
+const standalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
+if(/iphone|ipad|ipod/i.test(navigator.userAgent) && !standalone) $("#iosHint").classList.remove("hidden");
+if("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(()=>{});
+
+applyTheme(); renderHeader(); render();
 </script>
 </body>
 </html>
