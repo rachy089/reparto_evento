@@ -153,6 +153,14 @@
   @keyframes conf{to{transform:translate(var(--x),var(--y)) rotate(720deg);opacity:0}}
   .zoom{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:50;display:none;place-items:center;padding:16px}
   .zoom.on{display:grid}.zoom img{max-width:100%;max-height:100%;border-radius:12px}
+  .kid{display:inline-block;font-size:11.5px;font-weight:700;background:#fff0c2;color:#7a5600;border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:middle}
+  .kidchk{display:flex;align-items:center;gap:4px;background:var(--card);border-radius:10px;padding:0 10px;font-size:14px;white-space:nowrap;color:var(--ink)}
+  .kidchk input{width:18px;height:18px}
+  .pct{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .pct button{border:2px solid #d7c6ab;background:#fff;border-radius:10px;padding:9px 14px;font-weight:700;font-size:15px;cursor:pointer;color:var(--ink)}
+  .pct button.on{border-color:var(--ink);background:var(--accent2)}
+  .pctin{display:flex;align-items:center;gap:4px;font-weight:700}
+  .pctin input{width:86px}
   .empty{color:#eee;text-align:center;padding:20px;font-size:14px}
 </style>
 </head>
@@ -200,6 +208,7 @@
     <div class="list" id="list"></div>
     <div class="add">
       <input id="newName" placeholder="Añadir persona" autocomplete="off">
+      <label class="kidchk"><input type="checkbox" id="newKid"> 👶 Niño</label>
       <button class="btn" id="addBtn">Añadir</button>
     </div>
   </section>
@@ -253,6 +262,11 @@
       </select>
       <div id="boxFixed"><label class="f">Precio por persona (€)</label><input class="f-input" id="fPrice" type="number" min="0" step="0.01" inputmode="decimal"></div>
       <div id="boxTotal" class="hidden"><label class="f">Coste total (€)</label><input class="f-input" id="fTotal" type="number" min="0" step="0.01" inputmode="decimal"></div>
+      <label class="f">👶 Los niños pagan (% del precio de un adulto)</label>
+      <div class="pct" id="kidPcts">
+        <button data-pct="25">25%</button><button data-pct="50">50%</button><button data-pct="75">75%</button>
+        <span class="pctin"><input class="f-input" id="fKidPct" type="number" min="0" max="100" step="1" inputmode="numeric"> %</span>
+      </div>
       <div class="hint" id="priceHint"></div>
       <label class="f">Quién recoge el dinero</label>
       <select id="fCollector"></select>
@@ -263,14 +277,15 @@
       <h3>👥 Personas <span class="amt" id="peopleCount"></span></h3>
       <label class="f">Pega una lista (una por línea, o separadas por comas)</label>
       <textarea id="fList" placeholder="1.- Raúl&#10;2.- Marisa&#10;3.- Ángel"></textarea>
-      <div class="hint">Puedes pegar directamente la lista de WhatsApp: se quitan solos los números, guiones y viñetas. No se añaden nombres repetidos.</div>
+      <div class="hint">Puedes pegar directamente la lista de WhatsApp: se quitan solos los números, guiones y viñetas. No se añaden nombres repetidos. Para marcar un niño, escribe "(niño)" o "(niña)" detrás del nombre, por ejemplo: <i>Lucía (niña)</i>.</div>
+      <label class="switch"><input type="checkbox" id="fListKid"> 👶 Marcar a todos los de esta lista como niños</label>
       <div class="actions"><button class="btn" id="fListAdd">Añadir a la lista</button></div>
       <div class="actions">
         <button class="btn line" id="fCsvBtn">Importar CSV / Excel</button>
         <button class="btn line" id="fCsvExp">Exportar CSV</button>
       </div>
       <input type="file" id="fCsv" accept=".csv,.txt,text/csv,text/plain" class="hidden">
-      <div class="hint">CSV: el nombre va en la primera columna. Desde Excel: "Guardar como → CSV".</div>
+      <div class="hint">CSV: el nombre va en la primera columna. Si en la segunda pone "niño", "sí" o "x", se marca como niño. Desde Excel: "Guardar como → CSV".</div>
       <div class="actions"><button class="btn soft-danger" id="fClearPeople">Vaciar lista de personas</button></div>
     </div>
 
@@ -315,6 +330,7 @@
     <div class="hint">Esa persona tendrá que entregar el efectivo en su nombre.</div>
   </div>
   <div id="cardHint" class="hidden hint">Paga directamente con tarjeta en el establecimiento.</div>
+  <label class="switch"><input type="checkbox" id="shKid"> 👶 Es niño/a (paga el <span id="shKidPct"></span>%)</label>
   <label class="f">Nota (opcional)</label>
   <input class="f-input" id="shNote" placeholder="Ej.: paga también lo de su pareja" autocomplete="off">
   <button class="btn confirm" id="shOk">Marcar como pagado</button>
@@ -358,7 +374,7 @@ const hhmm = t => t ? new Date(t).toLocaleTimeString("es-ES",{hour:"2-digit",min
 
 function blank(){
   return {event:{title:"Mi evento",subtitle:"",date:"",time:"",place:"",menu:"",extras:"",image:"",theme:"elegante",anim:true},
-          priceMode:"fixed", price:0, totalCost:0, collector:"", nextId:1, people:[], handed:{}};
+          priceMode:"fixed", price:0, totalCost:0, kidPct:50, collector:"", nextId:1, people:[], handed:{}};
 }
 function load(){
   try{
@@ -386,7 +402,15 @@ let filter = "all", tab = "list", cur = null, selM = null;
 /* ---------- Cálculos ---------- */
 function calc(){
   const att = S.people.filter(p=>p.status!=="absent");
-  const P = S.priceMode==="total" ? (att.length ? Math.round((+S.totalCost||0)/att.length*100)/100 : 0) : (+S.price||0);
+  const kp = Math.max(0, +S.kidPct||0)/100;
+  const nKids = att.filter(p=>p.kid).length, nAd = att.length - nKids;
+  let A;
+  if(S.priceMode==="total"){ const w = nAd + nKids*kp; A = w ? Math.round((+S.totalCost||0)/w*100)/100 : 0; }
+  else A = +S.price||0;
+  const K = Math.round(A*kp*100)/100;
+  const amt = p => p.kid ? K : A;
+  const sum = list => list.reduce((t,p)=>t+amt(p),0);
+  const P = A;
   const paid = att.filter(p=>p.status==="paid");
   const pend = att.filter(p=>p.status==="pending");
   const cash = paid.filter(p=>p.method==="cash");
@@ -396,15 +420,15 @@ function calc(){
   bizum.forEach(p=>{ (groups[p.to] = groups[p.to] || []).push(p); });
   let handedTotal = 0, toHand = 0, bizumCollector = 0;
   Object.entries(groups).forEach(([to,list])=>{
-    const amt = list.length*P;
+    const amt = sum(list);
     if(S.collector && to===S.collector){ bizumCollector += amt; }
     else { const h = Math.min(S.handed[to]||0, amt); handedTotal += h; toHand += amt - h; }
   });
-  const total = S.priceMode==="total" ? (+S.totalCost||0) : att.length*P;
-  return {att,paid,pend,cash,card,bizum,groups,P,total,
-          collected:paid.length*P, left:Math.max(0,total-paid.length*P),
-          cashTotal:cash.length*P, cardTotal:card.length*P, bizumTotal:bizum.length*P,
-          handedTotal,toHand,bizumCollector, box:cash.length*P + handedTotal};
+  const total = S.priceMode==="total" ? (+S.totalCost||0) : sum(att);
+  return {att,paid,pend,cash,card,bizum,groups,P,A,K,kp,nKids,nAd,amt,sum,total,
+          collected:sum(paid), left:Math.max(0,total-sum(paid)),
+          cashTotal:sum(cash), cardTotal:sum(card), bizumTotal:sum(bizum),
+          handedTotal,toHand,bizumCollector, box:sum(cash) + handedTotal};
 }
 
 /* ---------- Tema y cabecera ---------- */
@@ -489,7 +513,7 @@ function renderList(){
   $("#list").innerHTML = items.length ? items.map(p=>
     `<div class="row ${p.status} ${p.status==="paid"?"m-"+p.method:""}" data-id="${p.id}" role="button">
        <span class="av" style="background:${color(p.name)}">${initials(p.name)}</span>
-       <span class="nm">${esc(p.name)}${p.note?' <small style="font-weight:400;color:#7a6a60">📝</small>':''}</span>
+       <span class="nm">${esc(p.name)}${p.kid?' <span class="kid">👶 Niño</span>':''}${p.note?' <small style="font-weight:400;color:#7a6a60">📝</small>':''}</span>
        <span class="badge">${badge(p)}</span>
        <button class="del" data-del="${p.id}" title="Eliminar" aria-label="Eliminar a ${esc(p.name)}">🗑</button></div>`).join("")
     : `<div class="empty">No hay nadie en esta vista.</div>`;
@@ -505,7 +529,7 @@ function renderSum(c){
   let bizHtml = "";
   const entries = Object.entries(c.groups).sort((a,b)=>a[0].localeCompare(b[0]));
   entries.forEach(([to,list])=>{
-    const amt = list.length*c.P;
+    const amt = c.sum(list);
     if(S.collector && to===S.collector){
       bizHtml += `<div class="sub-card"><div class="top"><span>${esc(to)} (recoge)</span><span>${fmt(amt)}</span></div>
         <div class="names">De: ${namesOf(list)}</div>
@@ -523,7 +547,8 @@ function renderSum(c){
     }
   });
   const restCash = Math.max(0, c.total - c.cardTotal);
-  const modeTxt = S.priceMode==="total" ? `${fmt(S.totalCost)} entre ${c.att.length} = ${fmt(c.P)} c/u` : `${c.att.length} × ${fmt(c.P)}`;
+  const people = c.nKids ? `${c.nAd} adulto(s) × ${fmt(c.A)} + ${c.nKids} niño(s) × ${fmt(c.K)}` : `${c.att.length} × ${fmt(c.A)}`;
+  const modeTxt = S.priceMode==="total" ? `${fmt(S.totalCost)} → ${people}` : people;
   $("#tab-sum").innerHTML = `
     <div class="card big">
       <h3>Situación general</h3>
@@ -531,7 +556,8 @@ function renderSum(c){
       <div class="line"><span>Total del evento</span><b>${fmt(c.total)}</b></div>
       <div class="line"><span>Pagado</span><b class="ok">${fmt(c.collected)} (${c.paid.length})</b></div>
       <div class="line"><span>Falta por cobrar</span><b class="${c.left>0.004?"warn":"ok"}">${fmt(c.left)} (${c.pend.length})</b></div>
-      ${S.priceMode==="total" && c.att.length && Math.abs(c.P*c.att.length - c.total)>0.004 ? `<div class="hint">Por el redondeo, entre todos pagarán ${fmt(c.P*c.att.length)} (diferencia de céntimos).</div>`:""}
+      ${S.priceMode==="total" && c.att.length && Math.abs(c.sum(c.att) - c.total)>0.004 ? `<div class="hint">Por el redondeo, entre todos pagarán ${fmt(c.sum(c.att))} (diferencia de céntimos).</div>`:""}
+      ${c.nKids ? `<div class="hint">👶 Los niños pagan el ${S.kidPct}% de lo que paga un adulto.</div>`:""}
     </div>
     <div class="card">
       <h3><span>💶 Efectivo directo</span><span class="amt">${fmt(c.cashTotal)}</span></h3>
@@ -574,7 +600,7 @@ function summaryText(){
   L.push("");
   L.push(`💶 Efectivo (${fmt(c.cashTotal)}): ${c.cash.map(p=>p.name).join(", ")||"-"}`);
   Object.entries(c.groups).forEach(([to,list])=>{
-    const amt = list.length*c.P; let st = "";
+    const amt = c.sum(list); let st = "";
     if(to!==S.collector){ const h=Math.min(S.handed[to]||0,amt); st = amt-h>0.004 ? ` · debe entregar ${fmt(amt-h)}` : " · entregado"; }
     L.push(`📱 Bizum a ${to} (${fmt(amt)}): ${list.map(p=>p.name).join(", ")}${st}`);
   });
@@ -601,13 +627,19 @@ function renderEvento(){
   renderCollector();
   $("#peopleCount").textContent = S.people.length ? S.people.length + " en la lista" : "";
 }
+function renderKidPct(){
+  const v = +S.kidPct;
+  $$("#kidPcts [data-pct]").forEach(b=>b.classList.toggle("on", +b.dataset.pct===v));
+  if(document.activeElement !== $("#fKidPct")) $("#fKidPct").value = v;
+}
 function renderPriceBox(){
+  renderKidPct();
   $("#boxFixed").classList.toggle("hidden", S.priceMode!=="fixed");
   $("#boxTotal").classList.toggle("hidden", S.priceMode!=="total");
   const c = calc();
   $("#priceHint").textContent = S.priceMode==="total"
-    ? (c.att.length ? `Sale a ${fmt(c.P)} por persona (${c.att.length} asistentes). Se recalcula si alguien se cae.` : "Añade personas para calcular lo que paga cada uno.")
-    : (c.att.length ? `Total: ${fmt(c.total)} (${c.att.length} asistentes).` : "");
+    ? (c.att.length ? `Sale a ${fmt(c.A)} por adulto` + (c.nKids?` y ${fmt(c.K)} por niño`:"") + ` (${c.att.length} asistentes). Se recalcula si alguien se cae.` : "Añade personas para calcular lo que paga cada uno.")
+    : (c.att.length ? `Adulto ${fmt(c.A)}` + (c.nKids?` · Niño ${fmt(c.K)}`:"") + ` · Total: ${fmt(c.total)} (${c.att.length} asistentes).` : `Un niño pagaría ${fmt(c.K)}.`);
 }
 function renderCollector(){
   const names = S.people.map(p=>p.name);
@@ -638,19 +670,27 @@ function cleanName(s){
     .replace(/^["']+|["']+$/g,"")
     .replace(/\s+/g," ").trim();
 }
-function addNames(list){
+const KID_RE = /\s*[\(\[]?\s*\b(niñ[oa]s?|nin[oa]s?|peque|menor|infantil)\b\s*[\)\]]?\s*$/i;
+function splitKid(raw){
+  let n = cleanName(raw), kid = false;
+  if(KID_RE.test(n)){ kid = true; n = n.replace(KID_RE,"").replace(/[\s\-–—:,]+$/,"").trim(); }
+  if(/^👶/.test(n)){ kid = true; n = n.replace(/^👶\s*/,""); }
+  return {n, kid};
+}
+function addNames(list, forceKid){
   const have = new Set(S.people.map(p=>norm(p.name)));
-  let added = 0, dup = 0;
-  list.map(cleanName).filter(Boolean).forEach(n=>{
+  let added = 0, dup = 0, kids = 0;
+  list.map(x=>typeof x==="object" ? x : splitKid(x)).filter(x=>x.n).forEach(({n,kid})=>{
     if(/^(nombre|name|nombres|persona)$/i.test(n)) return;
+    kid = !!(kid || forceKid);
     const k = norm(n);
     if(have.has(k)){ dup++; return; }
     have.add(k);
-    S.people.push({id:S.nextId++, name:n, status:"pending"});
-    added++;
+    S.people.push(kid ? {id:S.nextId++, name:n, status:"pending", kid:true} : {id:S.nextId++, name:n, status:"pending"});
+    added++; if(kid) kids++;
   });
   save(); render();
-  toast(`👥 ${added} añadida(s)` + (dup ? ` · ${dup} repetida(s) omitida(s)` : ""));
+  toast(`👥 ${added} añadida(s)` + (kids ? ` (${kids} niño/s)` : "") + (dup ? ` · ${dup} repetida(s) omitida(s)` : ""));
   return added;
 }
 function parsePasted(txt){
@@ -660,9 +700,17 @@ function parsePasted(txt){
 }
 function parseCSV(txt){
   return txt.split(/\r?\n/).filter(l=>l.trim()).map(l=>{
-    const m = l.match(/^\s*"((?:[^"]|"")*)"/);
-    if(m) return m[1].replace(/""/g,'"');
-    return l.split(/[;,\t]/)[0];
+    const cells = [];
+    let rest = l;
+    while(rest.length){
+      const m = rest.match(/^\s*"((?:[^"]|"")*)"\s*(?:[;,\t]|$)/);
+      if(m){ cells.push(m[1].replace(/""/g,'"')); rest = rest.slice(m[0].length); }
+      else { const i = rest.search(/[;,\t]/); if(i<0){ cells.push(rest); rest=""; } else { cells.push(rest.slice(0,i)); rest = rest.slice(i+1); } }
+    }
+    const o = splitKid(cells[0]||"");
+    const t = norm(cells[1]||"");
+    if(/^(nino|nina|ninos|si|s|x|1|true|menor|infantil)$/.test(t)) o.kid = true;
+    return o;
   });
 }
 function deletePerson(id){
@@ -679,8 +727,9 @@ function openSheet(id){
   selM = cur.status==="paid" ? cur.method : null;
   const c = calc();
   $("#shName").textContent = cur.name;
-  $("#shMeta").textContent = cur.status==="paid" ? "Pagado a las " + hhmm(cur.at) : (cur.status==="absent" ? "Marcado como que no viene" : "Pendiente de pago · " + fmt(c.P));
+  $("#shMeta").textContent = cur.status==="paid" ? "Pagado a las " + hhmm(cur.at) : (cur.status==="absent" ? "Marcado como que no viene" : "Pendiente de pago · " + fmt(c.amt(cur)) + (cur.kid ? " (niño/a)" : ""));
   $("#shNote").value = cur.note || "";
+  $("#shKid").checked = !!cur.kid; $("#shKidPct").textContent = S.kidPct;
   const others = S.people.filter(p=>p.id!==cur.id && p.status!=="absent").map(p=>p.name);
   const opts = (S.collector ? [S.collector, ...others.filter(n=>n!==S.collector)] : others).filter(n=>n!==cur.name);
   $("#bizumTo").innerHTML = opts.map(n=>`<option ${cur.to===n?"selected":""}>${esc(n)}</option>`).join("");
@@ -707,9 +756,17 @@ $("#shOk").addEventListener("click", ()=>{
   cur.status = "paid"; cur.method = selM;
   cur.to = selM==="bizum" ? $("#bizumTo").value : undefined;
   cur.note = $("#shNote").value.trim() || undefined;
+  if($("#shKid").checked) cur.kid = true; else delete cur.kid;
   if(!wasPaid) cur.at = Date.now();
   const n = cur.name; save(); closeSheet(); render(); toast("🎉 " + n + " · pagado");
   if(!wasPaid) confetti();
+});
+$("#shKid").addEventListener("change", e=>{
+  if(!cur) return;
+  if(e.target.checked) cur.kid = true; else delete cur.kid;
+  save(); render();
+  const c = calc();
+  if(cur.status!=="paid") $("#shMeta").textContent = cur.status==="absent" ? "Marcado como que no viene" : "Pendiente de pago · " + fmt(c.amt(cur)) + (cur.kid ? " (niño/a)" : "");
 });
 $("#shUndo").addEventListener("click", ()=>{
   if(!cur) return;
@@ -752,13 +809,13 @@ $("#customBtn").addEventListener("click", ()=>{ goTab("ev"); $(".stats").scrollI
 $("#hero").addEventListener("click", ()=>$("#zoom").classList.add("on"));
 $("#zoom").addEventListener("click", ()=>$("#zoom").classList.remove("on"));
 
-function addOne(){ const n = $("#newName").value; if(!cleanName(n)) return; addNames([n]); $("#newName").value = ""; }
+function addOne(){ const n = $("#newName").value; if(!cleanName(n)) return; addNames([n], $("#newKid").checked); $("#newName").value = ""; $("#newKid").checked = false; }
 $("#addBtn").addEventListener("click", addOne);
 $("#newName").addEventListener("keydown", e=>{ if(e.key==="Enter") addOne(); });
 
 $("#tab-sum").addEventListener("click", e=>{
   const h = e.target.closest("[data-hand]"), u = e.target.closest("[data-unhand]");
-  if(h){ const to = h.dataset.hand; const c = calc(); S.handed[to] = (c.groups[to]||[]).length*c.P; save(); render(); toast("✔ " + to + " ha entregado el efectivo"); }
+  if(h){ const to = h.dataset.hand; const c = calc(); S.handed[to] = c.sum(c.groups[to]||[]); save(); render(); toast("✔ " + to + " ha entregado el efectivo"); }
   if(u){ delete S.handed[u.dataset.unhand]; save(); render(); }
   const a = e.target.closest("[data-act]");
   if(a && a.dataset.act==="copy") copySummary();
@@ -777,6 +834,14 @@ $("#fMode").addEventListener("change", e=>{ S.priceMode = e.target.value; save()
 function num(v){ const n = parseFloat(String(v).replace(",", ".")); return isNaN(n)||n<0 ? 0 : n; }
 $("#fPrice").addEventListener("input", e=>{ S.price = num(e.target.value); save(); renderStats(calc()); renderPriceBox(); });
 $("#fTotal").addEventListener("input", e=>{ S.totalCost = num(e.target.value); save(); renderStats(calc()); renderPriceBox(); });
+$("#kidPcts").addEventListener("click", e=>{
+  const b = e.target.closest("[data-pct]"); if(!b) return;
+  S.kidPct = +b.dataset.pct; save(); renderStats(calc()); renderPriceBox();
+});
+$("#fKidPct").addEventListener("input", e=>{
+  let v = num(e.target.value); if(v>100) v = 100;
+  S.kidPct = v; save(); renderStats(calc()); renderPriceBox();
+});
 $("#fCollector").addEventListener("change", e=>{ S.collector = e.target.value; save(); });
 
 /* Imagen */
@@ -802,7 +867,7 @@ $("#fImgDel").addEventListener("click", ()=>{ S.event.image = ""; save(); render
 /* Personas: lista, CSV */
 $("#fListAdd").addEventListener("click", ()=>{
   const t = $("#fList").value; if(!t.trim()) return;
-  if(addNames(parsePasted(t)) >= 0) $("#fList").value = "";
+  addNames(parsePasted(t), $("#fListKid").checked); $("#fList").value = ""; $("#fListKid").checked = false;
 });
 $("#fCsvBtn").addEventListener("click", ()=>$("#fCsv").click());
 $("#fCsv").addEventListener("change", e=>{
@@ -815,8 +880,8 @@ $("#fCsvExp").addEventListener("click", ()=>{
   const c = calc();
   const label = {cash:"Efectivo",bizum:"Bizum",card:"Tarjeta"};
   const st = {pending:"Pendiente",paid:"Pagado",absent:"No viene"};
-  const rows = [["Nombre","Estado","Forma de pago","Bizum a","Hora","Importe","Nota"]]
-    .concat(S.people.map(p=>[p.name, st[p.status], p.status==="paid"?label[p.method]:"", p.to||"", hhmm(p.at), p.status==="paid"?String(c.P).replace(".",","):"", p.note||""]));
+  const rows = [["Nombre","Tipo","Estado","Forma de pago","Bizum a","Hora","Importe","Nota"]]
+    .concat(S.people.map(p=>[p.name, p.kid?"Niño":"Adulto", st[p.status], p.status==="paid"?label[p.method]:"", p.to||"", hhmm(p.at), p.status!=="absent"?String(c.amt(p)).replace(".",","):"", p.note||""]));
   const csv = "\uFEFF" + rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(";")).join("\r\n");
   download(new Blob([csv],{type:"text/csv"}), fileBase() + ".csv");
 });

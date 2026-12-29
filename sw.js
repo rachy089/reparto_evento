@@ -1,5 +1,5 @@
 // Funciona sin conexión: usa la red si hay, y si no, la copia guardada.
-const CACHE = "reparto-v1";
+const CACHE = "reparto-v2";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS))); self.skipWaiting(); });
 self.addEventListener("activate", e => {
